@@ -98,7 +98,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .entrada{max-width:360px;margin:4vh auto;padding:0 20px 30px;text-align:center}.entrada img{width:210px}.entrada label{text-align:left}.entrada .forte{width:100%;margin-top:18px}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:var(--osso);color:var(--fundo);padding:10px 18px;border-radius:6px;z-index:5;width:max-content;max-width:90vw}
 #aviso:empty{display:none}
-.ocupado{cursor:progress}.ocupado button{pointer-events:none;opacity:.7}
+.indo{pointer-events:none;opacity:.65;cursor:progress}form.indo{pointer-events:auto;opacity:1}form.indo button,.enviando button{pointer-events:none}form.indo button.forte{opacity:.65}
+button.indo::after,form.indo button.forte::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.5em;vertical-align:-.08em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){button.indo::after,form.indo button.forte::after{animation-duration:3s}}
 .duplo .medidor{width:80%;height:10px;border-radius:5px;background:var(--linha);margin:6px 0 4px;overflow:hidden;display:block;flex:none}
 .duplo .freq{padding:4px;font-size:.92rem;background:var(--cartao)}.medidor i{display:block;height:100%;border-radius:5px}
 .medidor .vermelho{background:#d0433a}.medidor .amarelo{background:#f2c230}.medidor .verde{background:#2a9d66}
@@ -530,18 +532,51 @@ function lua(data){
 }
 
 /* ---- conversa com o servidor ---- */
-async function chamar(acao,d){
-  document.body.classList.add('ocupado');
+/* Só o botão tocado (ou o formulário enviado) espera a resposta; o resto do app continua livre.
+   ORIGEM é quem começou o pedido. A janela só fica presa enquanto um pedido feito dentro dela está gravando. */
+let ORIGEM=null, nJanela=0, SO_NESTA=null;
+const INDO=new Map(), SO_LE=new Set(['arquivo','imagens','documento','fotoCandidato','versao','instagram','comentariosInstagram']);
+const chaveBt=b=>JSON.stringify({...b.dataset,certeza:undefined});
+function marcarIndo(){document.querySelectorAll('[data-a]').forEach(b=>{const v=INDO.has(chaveBt(b));if(v!==b.classList.contains('indo')){b.classList.toggle('indo',v);v?b.setAttribute('aria-busy','true'):b.removeAttribute('aria-busy')}})}
+function comecar(o,prende){
+  if(!o)return()=>{};
+  if(o.k){INDO.set(o.k,(INDO.get(o.k)||0)+1);marcarIndo()}
+  if(o.form){o.n=(o.n||0)+1;o.form.classList.add('indo')}
+  const j=$('#janela'), presa=prende&&o.dentro&&j.open;if(presa){j._n=(j._n||0)+1;j.classList.add('enviando')}
+  let fim=false;return()=>{if(fim)return;fim=true;
+    if(o.k){const n=INDO.get(o.k)-1;n>0?INDO.set(o.k,n):INDO.delete(o.k);marcarIndo()}
+    if(o.form&&!--o.n)o.form.classList.remove('indo');
+    if(presa&&!--j._n)j.classList.remove('enviando')};
+}
+/* fotos e capas ficam guardadas neste aparelho; o servidor só manda de novo as que mudaram. A conta é a mesma de resumoImg no servidor */
+let FOTOS={};try{FOTOS=JSON.parse(lembrar('hv_fotos'))||{}}catch(e){}
+function resumoImg(s){let b=5381;for(let i=0;i<s.length;i++)b=(b*33^s.charCodeAt(i))>>>0;return s.length.toString(36)+'-'+b.toString(36)}
+function porFotos(x,usadas){
+  if(typeof x==='string'){
+    if(x.startsWith('#img:')){const h=x.slice(5);if(FOTOS[h]){usadas[h]=FOTOS[h];return FOTOS[h]}return x}
+    if(x.length>=400&&x.length<2e5&&x.startsWith('data:image/')){const h=resumoImg(x);usadas[h]=FOTOS[h]=x}
+    return x}
+  if(x&&typeof x==='object')for(const k in x)x[k]=porFotos(x[k],usadas);
+  return x;
+}
+async function chamar(acao,d,{quieta=false}={}){
+  const o=quieta?null:ORIGEM, de=token, nj=nJanela, solta=comecar(o,!SO_LE.has(acao));
   try{
     let r;
     if(window.SERVIDOR_LOCAL) r=window.SERVIDOR_LOCAL(acao,token,d||{});
-    else r=await (await fetch(window.CONFIG.API_URL,{method:'POST',body:JSON.stringify({acao,token,d})})).json();
+    else r=await (await fetch(window.CONFIG.API_URL,{method:'POST',body:JSON.stringify({acao,token,d,imgs:Object.keys(FOTOS).slice(0,600)})})).json();
+    if(token!==de&&acao!=='sair')throw Object.assign(new Error('Você saiu da conta.'),{mostrado:true,fora:true});      // a resposta é de quem já saiu
     if(!r.ok){ if(r.erro==='SESSAO'){sair(false);throw new Error('Sua sessão terminou. Entre novamente.')} throw new Error(r.erro) }
+    if(r.dados&&typeof r.dados==='object'){
+      const usadas={};porFotos(r.dados,usadas);if(r.em)Object.defineProperty(r.dados,'_em',{value:r.em});
+      if(acao==='dados'){const t=JSON.stringify(usadas);if(t.length<1.5e6&&t!==lembrar('hv_fotos'))guardar('hv_fotos',t)}
+    }
+    SO_NESTA=nj;setTimeout(()=>{SO_NESTA=null});
     return r.dados;
   }catch(e){
     if(e instanceof TypeError||e instanceof SyntaxError)e=Object.assign(new Error('Sem conexão com o servidor. Confira a internet.'),{rede:true});      // sem internet ou resposta que não veio do app
-    e.mostrado=true;mostrarErro(e.message); throw e;
-  }finally{document.body.classList.remove('ocupado')}
+    if(!e.mostrado&&!quieta){e.mostrado=true;nj!==nJanela||(o&&!o.dentro&&$('#janela').open)?avisar(e.message,true):mostrarErro(e.message)} throw e;
+  }finally{solta()}
 }
 let tAviso;
 function avisar(t,erro){      // fica por cima de tudo, até das janelas
@@ -591,11 +626,37 @@ function mostrarErro(msg){
     if(k>n){n=k;el=x}}
   if(el){marcarErro(el,msg);caixaErro(f,'Não foi possível concluir.','Corrija o campo em vermelho: '+rotuloDe(el)+'.');el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}else if(c)c.scrollIntoView({block:'center'});
 }
-async function agir(acao,d,msg){P=await chamar(acao,d);esquecerRegistro();desenhar();if(msg)avisar(msg);return P.extra}
+async function agir(acao,d,msg){const r=await chamar(acao,d);aplicarP(r);esquecerRegistro();redesenhar();if(msg)avisar(msg);return r.extra}
+/* respostas podem chegar fora de ordem: vale a mais nova, e as marcas que ainda estão indo para o servidor continuam na tela */
+let INDO_JA=[];
+function aplicarP(r){if(P&&P._em&&r._em&&r._em<P._em)return false;P=r;if(!P.trocar)INDO_JA.forEach(f=>f());return true}
+/* mostra o resultado na hora e grava em segundo plano; se o servidor recusar, volta como estava */
+let FILA_JA=Promise.resolve();
+function ja(mudar,acao,d,msg){
+  const volta=mudar(), de=token;INDO_JA.push(mudar);redesenhar();
+  const tira=()=>{const i=INDO_JA.indexOf(mudar);if(i>=0)INDO_JA.splice(i,1)};
+  return FILA_JA=FILA_JA.catch(()=>{}).then(()=>{if(token!==de)throw Object.assign(new Error(''),{fora:true});return chamar(acao,d,{quieta:true})}).then(r=>{tira();aplicarP(r);esquecerRegistro();calmo();if(msg)avisar(msg)},
+    e=>{tira();if(e.fora)return;volta();redesenhar();avisar(e.message,true);if(!e.rede)atualizarP()});
+}
+/* traz o painel de novo em segundo plano; a tela só muda se algo mudou */
+function atualizarP(){return chamar('dados',undefined,{quieta:true}).then(r=>{const antes=JSON.stringify(P);if(aplicarP(r)&&JSON.stringify(P)!==antes)calmo()}).catch(e=>{if(!e.fora)P_VELHO=true})}
+/* redesenha sem perder o que a pessoa digitou nem fechar o que ela abriu */
+function redesenhar(){
+  const app=$('#app'), at=document.activeElement, y=scrollY, seletor=x=>x.id?'#'+CSS.escape(x.id):x.name?`[name="${CSS.escape(x.name)}"]`:'';
+  const campos=[...app.querySelectorAll('input,textarea,select')].filter(x=>!x.closest('form.indo,form.entrada')&&!['file','password'].includes(x.type)&&seletor(x)&&(x.type==='checkbox'||x.type==='radio'?0:x.value!==(x.tagName==='SELECT'?([...x.options].find(o=>o.defaultSelected)||x.options[0]||{}).value:x.defaultValue)||x===at)).map(x=>{let a=null;try{a=x===at?[x.selectionStart,x.selectionEnd]:null}catch(e){}return [seletor(x),x.value,x===at,a]});
+  const abertos=[...app.querySelectorAll('details[open]>summary')].map(x=>x.textContent);
+  desenhar();
+  abertos.length&&app.querySelectorAll('details:not([open])>summary').forEach(x=>{if(abertos.includes(x.textContent))x.parentNode.open=true});
+  campos.forEach(([q,v,foco,a])=>{const x=app.querySelector(q);if(!x)return;x.value=v;if(foco){x.focus({preventScroll:true});if(a&&a[0]!=null)try{x.setSelectionRange(...a)}catch(e){}}});
+  marcarIndo();if(scrollY!==y)scrollTo(0,y);
+}
+/* o que chega em segundo plano espera a pessoa fechar a janela ou terminar de escrever */
+let tCalmo=0;
+function calmo(){clearTimeout(tCalmo);if(!P)return;if($('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)){tCalmo=setTimeout(calmo,1000);return}redesenhar()}
 async function sair(avisarServidor=true){
   const avisos=await largarAvisos();      // sem ninguém logado, este aparelho não recebe avisos
   if(avisarServidor) await chamar('sair',{avisos}).catch(()=>{});
-  token=null;P=null;OFF=false;PDF_ABERTO=null;guardar('hv_token',null);guardar('hv_resumo',null);limparModulos();
+  token=null;P=null;INDO_JA=[];FOTOS={};guardar('hv_fotos',null);clearTimeout(tCalmo);OFF=false;PDF_ABERTO=null;guardar('hv_token',null);guardar('hv_resumo',null);limparModulos();
   $('#janela').close();desenhar();
 }
 
@@ -618,10 +679,10 @@ const meusAparelhos=()=>{try{const l=JSON.parse(lembrar('hv_aparelhos'));return 
 
 /* ---- janela com formulário ---- */
 function janela(titulo,html,aoSalvar,botao='Salvar',outro=''){      // outro: um segundo botão de envio, reconhecido pelo value
-  const j=$('#janela');j.oncancel=null;
+  const j=$('#janela');nJanela++;j.oncancel=ev=>{if(j._n)ev.preventDefault()};
   j.innerHTML=`<form><h3>${esc(titulo)}</h3>${html}<div class="acoes">${outro}${aoSalvar?`<button class="forte" value="final">${botao}</button>`:''}<button type="button" data-fechar>Fechar</button></div></form>`;
   j.querySelector('[data-fechar]').onclick=()=>j.close();
-  j.querySelector('form').onsubmit=async ev=>{ev.preventDefault();if(!aoSalvar||document.body.classList.contains('ocupado'))return;caixaErro(ev.target);try{await aoSalvar(ev.target,ev.submitter)}catch(e){if(!e.mostrado)mostrarErro(e.message)}};
+  j.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const o=ORIGEM&&ORIGEM.form===ev.target?ORIGEM:{form:ev.target,dentro:true};if(!aoSalvar||j._n)return;caixaErro(ev.target);const solta=comecar(o,true);try{await aoSalvar(ev.target,ev.submitter)}catch(e){if(!e.mostrado)mostrarErro(e.message)}finally{solta()}};
   if(!j.open)j.showModal();
 }
 const campo=(nome,rotulo,valor='',tipo='text',extra='')=>`<label for="c_${nome}">${rotulo}</label>`+
@@ -1195,10 +1256,10 @@ async function largarAvisos(){
   return c;
 }
 const telaPedida=async(t,ver)=>{if(!P||P.trocar||!TELAS[t])return;await abrirTela(t).catch(()=>{});if(ver)baixarArquivo('solicitacao',ver,true)};
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.tela)(async()=>{if(token)P=await chamar('dados').catch(()=>P);telaPedida(ev.data.tela,ev.data.ver)})()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.tela)(async()=>{if(token&&P){if(DADOS[ev.data.tela])VELHOS.add(ev.data.tela);await chamar('dados',undefined,{quieta:true}).then(aplicarP).catch(()=>{})}telaPedida(ev.data.tela,ev.data.ver)})()});
 
 /* ---- botões ---- */
-const fechar=()=>$('#janela').close();
+const fechar=()=>{if(SO_NESTA==null||SO_NESTA===nJanela)$('#janela').close()};      // o fim de um pedido não fecha uma janela aberta depois dele
 const CAMPOS_SENHA=(l=>l.map(([n,r,a])=>`<label for="c_${n}">${r}</label>${comOlho(`<input id="c_${n}" name="${n}" type="password" autocomplete="${a}" required>`)}`));
 const camposNova=CAMPOS_SENHA([['nova','Nova senha','new-password'],['repete','Repita a nova senha','new-password']]).join(`<ul class="regras">${REGRAS_SENHA.map(([t],i)=>`<li data-r="${i}">${t}</li>`).join('')}</ul><p class="fraco">Não use seu nome nem o nome do coven.</p>`);
 const camposSenha=CAMPOS_SENHA([['atual','Senha atual','current-password']]).join('')+camposNova;
@@ -1216,11 +1277,11 @@ const A={
   consentir(){return agir('consentir')},
   reconectar(){OFF=false;return iniciar()},
   copiaAgora(){return agir('copiaAgora',{},'Cópia feita.')},
-  tarefaFeita(b){return agir('concluirTarefa',{id:b.dataset.id,feita:!!b.dataset.v},b.dataset.v?'Tarefa concluída.':'Tarefa reaberta.')},
+  tarefaFeita(b){const {id,v}=b.dataset;ja(()=>{const t=P.tarefas.find(t=>t.id===id);if(!t)return()=>{};const a={...t};t.status=v?'concluida':'aberta';t.concluidaEm=v?P.hoje:'';t.arquivada='';return()=>Object.assign(t,a)},'concluirTarefa',{id,feita:!!v},b.dataset.v?'Tarefa concluída.':'Tarefa reaberta.')},
   async arquivarTarefa(b){const v=!!b.dataset.v;await agir('arquivarTarefa',{id:b.dataset.id,arquivar:v},v?'Tarefa arquivada.':'Tarefa de volta à lista.');if(!v)P.tarefas.some(t=>t.arquivada)?A.tarefasArquivadas():fechar()},
   excluirTarefa(b){return confirmar(b,async()=>{await agir('excluirTarefa',{id:b.dataset.id},'Tarefa excluída.');P.tarefas.some(t=>t.arquivada)?A.tarefasArquivadas():fechar()})},
   tarefasArquivadas(){janela('Tarefas arquivadas',paginar('mtar_arq',P.tarefas.filter(t=>t.arquivada).sort((a,b)=>b.concluidaEm.localeCompare(a.concluidaEm)),linhaTarefa))},
-  respReuniao(b){return agir('responderReuniao',{id:b.dataset.id,resposta:b.dataset.v},b.dataset.v==='vou'?'Presença confirmada.':'Ausência registrada.')},
+  respReuniao(b){const {id,v}=b.dataset;ja(()=>{const x=P.reunioes.find(x=>x.id===id);if(!x)return()=>{};const a=x.resposta;x.resposta=v;return()=>{x.resposta=a}},'responderReuniao',{id,resposta:v},b.dataset.v==='vou'?'Presença confirmada.':'Ausência registrada.')},
   comoAvisar(){janela('Como quero receber os avisos',lista('avisos','Enviar',COMO_AVISAR,eu().avisos||'')+'<p class="fraco">Os avisos também ficam sempre guardados na tela Avisos. Para receber no celular, ative os avisos do aparelho em Configurações.</p>',async f=>{await agir('preferirAvisos',dadosDo(f),'Preferência salva.');fechar()})},
   /* organização do rito: quem organiza escreve as funções; os membros colaboram com os pratos do banquete */
   rito(b){
@@ -1263,7 +1324,7 @@ const A={
   },
   desligarPush(b){confirmar(b,async()=>{const chave=await largarAvisos();guardar('hv_avisos_nao','desligado');await chamar('desligarAvisos',{chave});desenhar();avisar('Avisos desligados neste aparelho.')})},
   async testarAviso(){await chamar('testarAviso',{chave:chaveAviso().chave}).then(()=>avisar('Teste enviado. Ele chega em alguns segundos.'),()=>{})},
-  resp(b){agir('responder',{eventoId:b.dataset.id,resposta:b.dataset.v},b.dataset.v==='vou'?'Presença confirmada.':'Ausência registrada.')},
+  resp(b){const {id,v}=b.dataset;ja(()=>{let x=P.respostas.find(r=>r.eventoId===id&&r.membroId===eu().id);if(!x)P.respostas.push(x={id:id+'_'+eu().id,eventoId:id,membroId:eu().id});const a=x.resposta;x.resposta=v;return()=>{x.resposta=a}},'responder',{eventoId:id,resposta:v},b.dataset.v==='vou'?'Presença confirmada.':'Ausência registrada.')},
   lembrar(b){agir('lembrar',{id:b.dataset.id},'Aviso enviado.')},
   quemvai(b){
     const rs=P.respostas.filter(r=>r.eventoId===b.dataset.id), nomes=v=>rs.filter(r=>r.resposta===v).map(r=>esc(nomeDe(achaM(r.membroId)))).join(', ')||'ninguém';
@@ -1389,7 +1450,7 @@ const A={
   excluirCargo(b){confirmar(b,async()=>{await agir('excluirCargo',{id:b.dataset.id},'Cargo excluído.');fechar()})},
   async permissao(b){const j=$('#janela'),y=j.scrollTop,id=b.dataset.id;await agir('permissao',{id,perm:b.dataset.v,ligado:b.getAttribute('aria-checked')!=='true'},'Poder atualizado.');A.ficha({dataset:{id}});j.scrollTop=y},
 
-  async lido(b){const {id,v}=b.dataset;await agir('marcarLido',{id,item:!!v,lido:!lido(id)},lido(id)?'Marca de lido retirada.':'Marcado como lido.');A[v?'verItem':'livro']({dataset:{id}})},
+  lido(b){const {id,v}=b.dataset, sim=!lido(id), por=s=>{P.lidos=P.lidos.filter(x=>x!==id);if(s)P.lidos.push(id)};ja(()=>{por(sim);return()=>por(!sim)},'marcarLido',{id,item:!!v,lido:sim},sim?'Marcado como lido.':'Marca de lido retirada.');A[v?'verItem':'livro']({dataset:{id}})},
   livro(b){
     const l=P.livros.find(x=>x.id===b.dataset.id), cura=pode('biblioteca');
     janela(l.titulo,`<div class="centro-t" style="margin-top:12px">${jpeg(l.capa)?`<img class="capa" style="width:150px;margin:0 auto" src="${l.capa}" alt="">`:''}</div><p>${esc([l.autor,l.edicao].filter(Boolean).join(', '))}</p><p class="fraco">${l.tags?'Tags: '+esc(l.tags)+'. ':''}${l.status==='pendente'?'Aguardando aprovação.':l.status==='recusado'?'Envio recusado.':'Liberado a partir de '+GRAUS[l.grauMinimo||0]+'.'}${l.enviadoPor?' Enviado por '+esc(l.enviadoPor)+'.':''}</p>
@@ -1425,7 +1486,14 @@ const A={
   encerrar(b){confirmar(b,()=>agir('encerrar',{id:b.dataset.id},'Votação encerrada.'))},
   apagarVotacao(b){confirmar(b,()=>agir('excluirVotacao',{id:b.dataset.id},'Votação excluída.'))}
 };
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])Promise.resolve(A[b.dataset.a](b)).catch(()=>{});else if(ev.target.id==='gaveta')ev.target.close()});      // o erro já foi mostrado por chamar()
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b||!A[b.dataset.a]){if(ev.target.id==='gaveta')ev.target.close();return}
+  const k=chaveBt(b);if(INDO.has(k))return;
+  const solta=comecar(ORIGEM={k,dentro:!!b.closest('#janela')});let r;try{r=A[b.dataset.a](b)}finally{ORIGEM=null}
+  Promise.resolve(r).catch(()=>{}).finally(solta);
+});
+document.addEventListener('submit',ev=>{const f=ev.target;if(f.classList.contains('indo')){ev.preventDefault();ev.stopImmediatePropagation();return}ORIGEM={form:f,dentro:!!f.closest('#janela')}},true);
+document.addEventListener('submit',()=>{ORIGEM=null});      // o erro já foi mostrado por chamar()
 
 /* ---- chamada: marcações guardadas fora da tela, porque a lista tem páginas ---- */
 let CH=null;
@@ -1506,24 +1574,31 @@ if('serviceWorker' in navigator&&!window.SERVIDOR_LOCAL&&location.protocol==='ht
 /* ======== apoio aos módulos ======== */
 let DADOS={}, PEDINDO={}, FALHOU={}, P_VELHO=false;
 const IMAGENS={};
-function limparModulos(){DADOS={};PEDINDO={};FALHOU={};P_VELHO=false;PAG={};REL=null;CH=null;FILTROS=JSON.parse(FILTROS_VAZIOS);for(const k in LISTAS)delete LISTAS[k];for(const k in IMAGENS)delete IMAGENS[k];VISTA.saca=VISTA.escriba='painel';VISTA.cand='analise';rascCand=null}
-function esquecerRegistro(){for(const o of [DADOS,FALHOU])for(const k in o)if(k.startsWith('reg_')||k==='candidatos')delete o[k]}
+function limparModulos(){DADOS={};PEDINDO={};FALHOU={};P_VELHO=false;VELHOS.clear();GERACAO++;PAG={};REL=null;CH=null;FILTROS=JSON.parse(FILTROS_VAZIOS);for(const k in LISTAS)delete LISTAS[k];for(const k in IMAGENS)delete IMAGENS[k];VISTA.saca=VISTA.escriba='painel';VISTA.cand='analise';rascCand=null}
+/* o que já foi carregado aparece na hora; o que pode ter mudado é buscado de novo em segundo plano */
+const VELHOS=new Set();let GERACAO=0;
+function esquecerRegistro(){GERACAO++;for(const k in FALHOU)if(k.startsWith('reg_')||k==='candidatos')delete FALHOU[k];for(const k in DADOS)if(k.startsWith('reg_')||k==='candidatos')VELHOS.add(k)}
+const mostrarChave=(chave,primeira)=>chave.startsWith('reg_')?atualizarListas():primeira?redesenhar():calmo();
+function renovar(chave,acao,d){
+  VELHOS.delete(chave);PEDINDO[chave]=1;const g=GERACAO, primeira=!DADOS[chave];let mudou=primeira;
+  return chamar(acao,d||{},{quieta:true}).then(r=>{const a=DADOS[chave];if(a&&a._em&&r._em&&r._em<a._em)return;mudou=!a||JSON.stringify(a)!==JSON.stringify(r);DADOS[chave]=r;if(g!==GERACAO&&(chave.startsWith('reg_')||chave==='candidatos'))VELHOS.add(chave)})
+    .catch(e=>{mudou=false;if(e.fora)return;if(primeira||!e.rede){delete DADOS[chave];FALHOU[chave]=e.message;mudou=true}else VELHOS.add(chave)}).finally(()=>{delete PEDINDO[chave];if(mudou&&P)mostrarChave(chave,primeira)});
+}
 /* Cada tela de módulo pede os próprios dados ao servidor, que confere o acesso */
 function dadosDe(chave,acao,d){
-  if(DADOS[chave])return DADOS[chave];
-  if(!PEDINDO[chave]&&!FALHOU[chave]){PEDINDO[chave]=1;chamar(acao,d||{}).then(r=>{DADOS[chave]=r}).catch(e=>{FALHOU[chave]=e.message}).finally(()=>{delete PEDINDO[chave];chave.startsWith('reg_')?atualizarListas():desenhar()})}
-  return null;
+  if(!PEDINDO[chave]&&!FALHOU[chave]&&(!DADOS[chave]||VELHOS.has(chave)))renovar(chave,acao,d);
+  return DADOS[chave]||null;
 }
 const carregando=chave=>FALHOU[chave]?`<p class="caixa">${esc(FALHOU[chave])}</p><div class="acoes"><button data-a="tentar" data-v="${esc(chave)}">Tentar de novo</button></div>`:'<p class="caixa" role="status">Carregando…</p>';
-async function gravarModulo(chave,acao,d,msg){const r=await chamar(acao,d);const extra=r.extra;delete r.extra;DADOS[chave]=r;esquecerRegistro();P_VELHO=true;desenhar();if(msg)avisar(msg);return extra}
+async function gravarModulo(chave,acao,d,msg){const r=await chamar(acao,d);const extra=r.extra, a=DADOS[chave];delete r.extra;if(!(a&&a._em&&r._em&&r._em<a._em)){DADOS[chave]=r;VELHOS.delete(chave)}esquecerRegistro();P_VELHO=true;redesenhar();if(msg)avisar(msg);return extra}
 async function abrirTela(v,pf){
-  if(v!==tela){if(v!=='memoria')delete DADOS[v];delete FALHOU[v];esquecerRegistro();PAG={};FILTROS=JSON.parse(FILTROS_VAZIOS);if(v==='gestao')gestaoSel=''}
+  if(v!==tela){if(v!=='memoria'&&DADOS[v])VELHOS.add(v);delete FALHOU[v];esquecerRegistro();PAG={};FILTROS=JSON.parse(FILTROS_VAZIOS);if(v==='gestao')gestaoSel=''}
   if(pf){const [k,x]=pf.split(':'),[g,c]=k.split('.');FILTROS[g][c]=x}
   tela=v;
-  if(P_VELHO&&v!=='saca'&&v!=='escriba'){P_VELHO=false;P=await chamar('dados').catch(()=>P)}
+  if(P_VELHO&&v!=='saca'&&v!=='escriba'){P_VELHO=false;atualizarP()}
   if(v==='avisos')recemLidos=new Set(P.avisos.filter(a=>a.novo).map(a=>a.id));
   desenhar();scrollTo(0,0);
-  if(v==='avisos'&&recemLidos.size)await agir('avisosVistos').catch(()=>{});
+  if(v==='avisos'&&recemLidos.size)chamar('avisosVistos',{},{quieta:true}).then(r=>{aplicarP(r);calmo()}).catch(()=>{});
 }
 Object.assign(A,{
   tentar(b){delete FALHOU[b.dataset.v];desenhar()},
@@ -2141,7 +2216,7 @@ const resumoCand=c=>`<div class="cand-topo">${jpeg(c.foto)?`<span class="avatar 
 const SIT_CAND={analise:['quando','Em análise'],membro:['ok','Admitido'],arquivado:['fraco','Arquivado']};
 const situCand=c=>c.status!=='analise'?SIT_CAND[c.status]:!c.pendente?['falta','Falta decidir']:c.votacao&&c.votacao.status==='aguardando'?['quando','Aguardando autorização da votação']:['quando','Em votação até '+br(c.votacao?c.votacao.fim:'')];
 const candidato_=id=>DADOS.candidatos.lista.find(c=>c.id===id);
-async function listaCand(){if(!DADOS.candidatos)DADOS.candidatos=await chamar('candidatos');return DADOS.candidatos.lista}
+async function listaCand(){if(!DADOS.candidatos||VELHOS.has('candidatos'))VELHOS.delete('candidatos'),DADOS.candidatos=await chamar('candidatos');return DADOS.candidatos.lista}
 
 /* op: {novo} indicação nova; {id} editar; {de} reinscrever a partir do arquivo; {votacaoId} completar uma indicação antiga */
 function formCand(c,op){
@@ -2889,7 +2964,7 @@ A.ceu=()=>{CEU.trocar();desenhar()};
   }
   const preenchendo=()=>[...document.querySelectorAll('#app input,#app textarea')].some(x=>!['checkbox','radio','hidden','range','file'].includes(x.type)?x.value!==x.defaultValue:x.type==='file'&&x.value);
   function aplicar(voltou){
-    if(!nova||document.hidden||$('dialog[open]')||document.body.classList.contains('ocupado')||preenchendo()||(!voltou&&Date.now()-mexeu<8000))return;
+    if(!nova||document.hidden||$('dialog[open]')||INDO.size||INDO_JA.length||$('form.indo')||preenchendo()||(!voltou&&Date.now()-mexeu<8000))return;
     let t={};try{t=JSON.parse(sessionStorage.hv_versao)||{}}catch(e){}
     const n=t.v===nova?(t.n||1):0;if(n&&(Date.now()-t.em<6e5||n>2))return;      // já tentou e o site ainda entregou a antiga: espera
     try{sessionStorage.hv_versao=JSON.stringify({v:nova,em:Date.now(),n:n+1})}catch(e){return}
