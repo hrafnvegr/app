@@ -574,12 +574,18 @@ function porFotos(x,usadas){
   if(x&&typeof x==='object')for(const k in x)x[k]=porFotos(x[k],usadas);
   return x;
 }
+/* a resposta às vezes se perde no caminho: repete com o mesmo número, e o servidor não grava duas vezes */
+async function pedir(corpo){
+  corpo.rid=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  for(let n=0;;n++)try{return await (await fetch(window.CONFIG.API_URL,{method:'POST',body:JSON.stringify(corpo)})).json()}
+    catch(e){if(n>=2||navigator.onLine===false)throw e;await new Promise(r=>setTimeout(r,n?2500:700))}
+}
 async function chamar(acao,d,{quieta=false}={}){
   const o=quieta?null:ORIGEM, de=token, nj=nJanela, solta=comecar(o,!SO_LE.has(acao));
   try{
     let r;
     if(window.SERVIDOR_LOCAL) r=window.SERVIDOR_LOCAL(acao,token,d||{});
-    else r=await (await fetch(window.CONFIG.API_URL,{method:'POST',body:JSON.stringify({acao,token,d,imgs:Object.keys(FOTOS).slice(0,600)})})).json();
+    else r=await pedir({acao,token,d,imgs:Object.keys(FOTOS).slice(0,600)});
     if(token!==de&&acao!=='sair')throw Object.assign(new Error('Você saiu da conta.'),{mostrado:true,fora:true});      // a resposta é de quem já saiu
     if(!r.ok){ if(r.erro==='SESSAO'){sair(false);throw new Error('Sua sessão terminou. Entre novamente.')} throw new Error(r.erro) }
     if(r.dados&&typeof r.dados==='object'){
@@ -1268,7 +1274,7 @@ function configAvisos(){
   return `<h2>Avisos</h2><p>${s[0]}</p>${s[1]?`<div class="acoes">${s[1]}</div>`:''}`;
 }
 /* conversa em segundo plano, sem travar os botões */
-const quieto=async(acao,d)=>{const r=await (await fetch(window.CONFIG.API_URL,{method:'POST',body:JSON.stringify({acao,token,d})})).json();if(!r.ok)throw new Error(r.erro);return r.dados};
+const quieto=async(acao,d)=>{const r=await pedir({acao,token,d});if(!r.ok)throw new Error(r.erro);return r.dados};
 const guardaAviso=async(k,v)=>{const c=await caches.open('hrafnvegr-avisos'),u=new URL(k,location.origin+location.pathname.replace(/[^/]*$/,'')).href;return v==null?c.delete(u):c.put(u,new Response(JSON.stringify(v)))};
 async function inscrever(pediu,pedir){
   const de=token, k=Uint8Array.from(atob(P.chaveAvisos.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)), reg=await navigator.serviceWorker.ready;
@@ -2583,7 +2589,7 @@ function formLanc(c,tipo){
 Object.assign(A,{
   novaCob(b){
     const S=SS(), grau=b.dataset.v==='grau', ms=S.membros.filter(m=>m.ativo==='sim').sort(nomeAZ);
-    janela(grau?'Cobrar Taxa do Grau':'Nova cobrança avulsa',(grau?lista('grau','Para qual grau vão passar?',[1,2,3,4].map(g=>[g,GRAUS[g]+' (paga quem é '+GRAUS[g-1]+')']),1):campo('titulo','O que está sendo cobrado?','','text','required maxlength="80" placeholder="Ex.: camiseta do coven"'))+
+    janela(grau?'Cobrar Taxa do Grau':'Nova cobrança avulsa',(grau?lista('grau','Para qual grau vão passar?',[1,2,3,4].map(g=>[g,GRAUS[g]]),1):campo('titulo','O que está sendo cobrado?','','text','required maxlength="80" placeholder="Ex.: camiseta do coven"'))+
       campo('valor','Valor por pessoa (R$)','','text','required inputmode="decimal" placeholder="Ex.: 50,00"')+campo('vencimento','Vence em',somar(10),'date',`required min="${S.hoje}"`)+
       `<fieldset class="meses-pagos escolha"><legend>Quem vai pagar?</legend><input type="search" id="nc_busca" placeholder="Procurar membro" aria-label="Procurar membro"><div class="acoes" id="nc_todos"><button type="button" class="fino" data-t="1">Marcar todos</button><button type="button" class="fino" data-t="">Desmarcar</button></div><div id="nc_lista"></div></fieldset><p id="nc_total" role="status"></p>`+
       (cofresAtivos().length?listaCofres('cofreId','Quando pagarem, guardar onde?','','Dinheiro livre do caixa'):'')+campo('obs','Recado para quem vai pagar (opcional)','','text','maxlength="300"')+'<p class="fraco">Cada pessoa escolhida recebe um aviso. O valor pode ser mudado para cada uma.</p>',
