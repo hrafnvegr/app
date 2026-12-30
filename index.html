@@ -37,7 +37,10 @@ header .lado{display:flex;gap:6px;align-items:center}header .lado:last-child{jus
 header .lado>button{height:44px;flex:none}      /* menu, foto e Painel: mesma altura, no mesmo eixo do emblema */
 .gestao{position:relative;padding:0 9px;display:flex;align-items:center;font-weight:700;color:var(--ambar)}.gestao .conta-n{position:absolute;top:-8px;left:-8px}
 .sol{color:var(--ambar)}.sol svg.i{width:26px;height:26px;color:var(--ambar)}.entrada .sol{position:absolute;top:12px;right:12px;height:44px}
-@media (max-width:359px){header{padding:10px 8px}header .emblema{width:64px;height:64px}.gestao{padding:0 6px;font-size:.92rem}}
+.gestao svg.i{display:none}.sino{position:relative;overflow:visible}.sino .conta-n{position:absolute;top:-7px;right:-7px}
+@media (max-width:519px){.gestao{width:44px;padding:0;display:grid;place-items:center}.gestao .nome{display:none}.gestao svg.i{display:block}}
+@media (max-width:429px){header{padding:10px 8px;gap:4px}header .lado{gap:4px}header .emblema{width:68px;height:68px}header .lado>button{width:40px;height:42px;min-width:0}header .conta .avatar{width:40px;height:40px}}
+@media (max-width:359px){header .emblema{width:60px;height:60px}header .lado{gap:3px}header .lado>button{width:37px}header .conta .avatar{width:37px;height:37px}}
 .emblema{border:0;background:none;padding:0;border-radius:50%;width:80px;height:80px}.emblema img{width:100%;display:block}
 header .conta{border:0;background:none;padding:0;border-radius:50%;display:grid;place-items:center}header .conta .avatar{width:44px;height:44px}
 .gaveta{position:fixed;inset:0 auto 0 0;margin:0 auto 0 0;width:min(300px,84vw);height:100%;max-height:100%;border-radius:0;border-width:0 1px 0 0;overflow:auto;padding:16px}
@@ -297,6 +300,7 @@ rect.toque{fill:transparent}rect.toque:hover{fill:color-mix(in srgb,var(--osso) 
 .pager>span b{display:block;color:var(--osso)}
 .conta-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--brasa);color:var(--sobre);font-size:.82rem;line-height:22px;text-align:center;font-weight:700}
 .tarefa{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;border-radius:10px;padding:12px 14px}
+.qr{width:min(260px,72vw);margin:10px auto;border-radius:12px;overflow:hidden;background:#fff}.qr svg{display:block;width:100%;height:auto}
 .caixa.pix{display:flex;justify-content:space-between;align-items:center;gap:10px}.caixa.pix span{min-width:0;overflow-wrap:anywhere}
 details.mais summary{color:var(--ambar)}
 
@@ -490,7 +494,18 @@ dialog#leitor{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;hei
 .l-vira .l-folha{width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.l-verso{transform:rotateY(180deg)}
 .l-livro:not(.duas) .l-verso{background:#f3efe6}
 .l-vira .l-folha::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--sombra,0);background:linear-gradient(to right,rgba(0,0,0,.45),rgba(0,0,0,.05) 45%,rgba(255,255,255,.12) 60%,rgba(0,0,0,.25))}
-@media (max-width:480px){.l-topo [data-l=baixar]{font-size:.9rem;padding:6px 8px}.l-topo [data-l=fechar]{font-size:.9rem;padding:6px 8px}}
+.l-barra{display:flex;gap:6px;align-items:center;padding:0 10px 8px;flex:none;background:#211c16}.l-barra button{position:relative;padding:0 10px;display:inline-grid;place-items:center}.l-vao{flex:1}
+.l-barra svg.i{width:22px;height:22px;margin:0}#leitor .l-barra button[aria-pressed=true],#leitor .l-barra button[aria-expanded=true]{background:#e0a93f;color:#17130f;border-color:#e0a93f}
+.l-qt:not(:empty){position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 5px;border-radius:10px;background:#e0a93f;color:#17130f;font-size:.78rem;line-height:20px;font-weight:700}
+.l-meio{flex:1;min-height:0;position:relative;display:flex}.l-meio .l-mesa{min-width:0}
+.l-painel{width:340px;flex:none;overflow:auto;background:#1d1813;border-left:1px solid #51473a;padding:10px 12px 16px}.l-painel[hidden]{display:none}
+@media (max-width:759px){.l-painel{position:absolute;inset:0;width:auto;border:0;z-index:5}}
+.l-pt{display:flex;align-items:center;gap:8px}.l-pt h3{flex:1;margin:0}.l-painel p{color:#d8cfc0;margin:10px 0}.l-nota{font-size:.9rem}
+.l-painel input{width:100%;min-width:0;margin:0;background:#120f0b;color:#f3ede2;border:1px solid #51473a}.l-busca{display:flex;gap:8px;margin-top:10px}.l-marca{display:flex;gap:6px;margin-top:8px;align-items:center}
+#leitor .l-achado{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 10px;font-weight:400;line-height:1.35}.l-achado b{display:block;color:#e0a93f;font-size:.9rem}.l-achado span{overflow-wrap:anywhere}.l-achado mark{background:#e0a93f;color:#17130f;border-radius:3px}
+.l-folha.marcada::before{content:'';position:absolute;top:0;right:7%;width:22px;height:38px;background:#b3372f;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);z-index:2;pointer-events:none}
+#leitor.l-noite{background:#080706}.l-noite .l-folha:not(.vazia){background:#121110}.l-noite .l-folha canvas{filter:invert(.9) hue-rotate(180deg)}.l-noite .l-livro:not(.duas) .l-verso{background:#191714}
+@media (max-width:480px){.l-topo [data-l=fechar]{font-size:.9rem;padding:6px 8px}.l-barra{gap:5px;padding:0 8px 8px}.l-barra [data-l=baixar]{font-size:.9rem;padding:0 7px}#leitor .l-barra button{min-width:40px;padding:0 7px}}
 </style>
 </head>
 <body>
@@ -789,12 +804,38 @@ grafico:['M5 12h3v8H5zM11 5h3v15h-3zM17 9h3v11h-3z','M3 20h19M5 20v-8h3v8M11 20V
 sino:['M6 17v-6a6 6 0 0112 0v6z','M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21.500h4M12 3v2'],
 arca:['M3 11h18v9H3z','M3 20v-9c0-4 2-6 5-6h8c3 0 5 2 5 6v9zM3 11h18M10 11v4h4v-4'],
 nota:['M6 3h12v18l-3-2-3 2-3-2-3 2z','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
+lupa:['','M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13M15.500 15.500L21 21'],
+fita:['M7 3h10v18l-5-4-5 4z','M7 3h10v18l-5-4-5 4z'],
+indice:['','M4 6h3M10 6h10M4 12h3M10 12h10M4 18h3M10 18h10'],
+luam:['M20 14A8 8 0 0110 4a8 8 0 1010 10z','M20 14A8 8 0 0110 4a8 8 0 1010 10z'],
 anexo:['','M20 11l-8.500 8.500a5 5 0 01-7-7L13 4a3.300 3.300 0 014.700 4.700L9.500 17a1.700 1.700 0 01-2.400-2.400L15 7']
 };
 const ico=n=>`<svg class="i" data-i="${n}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n][0]?`<path class="t" d="${ICONES[n][0]}"/>`:''}<path d="${ICONES[n][1]}"/></svg>`;
 
+/* ---- Pix: código com o valor, no padrão do Banco Central ---- */
+function chavePix(t){
+  t=String(t||'').trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t))return t.toLowerCase();
+  if(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t))return t.toLowerCase();
+  if(!/^[+\d().\/\s-]+$/.test(t))return '';
+  const n=t.replace(/\D/g,''), cpf=c=>!/^(\d)\1+$/.test(c)&&[9,10].every(k=>{let s=0;for(let i=0;i<k;i++)s+=c[i]*(k+1-i);return s*10%11%10===+c[k]});
+  if(t[0]==='+')return n.length>=12&&n.length<=13?'+'+n:'';
+  if(n.length===14)return n;if(n.length===11&&!/[()\s]/.test(t)&&cpf(n))return n;
+  if((n.length===12||n.length===13)&&n.startsWith('55'))return '+'+n;
+  return (n.length===11&&n[2]==='9'||n.length===10)?'+55'+n:'';
+}
+function codigoPix(chave,valor){
+  const k=chavePix(chave);if(!k||k.length>77||!(valor>0))return '';
+  const c=(i,v)=>i+String(v.length).padStart(2,'0')+v, t=c('00','01')+c('26',c('00','br.gov.bcb.pix')+c('01',k))+c('52','0000')+c('53','986')+c('54',(+valor).toFixed(2))+c('58','BR')+c('59','COVEN HRAFNVEGR')+c('60','MANAUS')+c('62',c('05','***'))+'6304';
+  let r=0xFFFF;for(let i=0;i<t.length;i++){r^=t.charCodeAt(i)<<8;for(let j=0;j<8;j++)r=(r&0x8000?r<<1^0x1021:r<<1)&0xFFFF}
+  return t+r.toString(16).toUpperCase().padStart(4,'0');
+}
+let MOTOR_QR=null;
+const motorQr=()=>MOTOR_QR||(MOTOR_QR=new Promise((ok,no)=>{const s=document.createElement('script');s.src='qrcode.js?v=1';s.onload=()=>window.qrcode?ok(window.qrcode):no(new Error('qr'));s.onerror=()=>{MOTOR_QR=null;s.remove();no(new Error('qr'))};document.head.append(s)}));
+const botaoPix=id=>P.pix?`<button type="button" class="fino forte" data-a="pagarPix" data-id="${id}">Pagar</button> `:'';
+
 /* ---- atalhos ---- */
 const botaoSol=()=>`<button type="button" class="ic sol" data-a="tema" aria-label="Trocar entre modo dia e modo noturno" title="Modo dia ou noturno">${ico('sol')}</button>`;
+const botaoSino=()=>{const n=avisosNovos();return `<button type="button" class="ic sino" data-a="ir" data-v="avisos" title="Avisos" aria-label="Avisos${n?`, ${n} novo(s)`:''}" ${tela==='avisos'?'aria-current="page"':''}>${ico('sino')}${n?`<span class="conta-n" aria-hidden="true">${n>99?'99+':n}</span>`:''}</button>`};
 const eu=()=>P.eu, supremo=()=>eu().papel==='supremo', pode=p=>P.perms.includes(p);
 const gestor=()=>supremo()||(eu().papel==='master'&&!eu().suspensoEm);
 const nomeDe=m=>m.nomeMagico||m.nome;
@@ -1003,7 +1044,7 @@ inicio(){
   `<section class="quadro" aria-label="Informações importantes"><ul>${info.map(x=>`<li>${x}</li>`).join('')}</ul></section>${minhasTarefas()}</div>
   <div class="col-b">${depois.length?`<section class="agenda"><h2>Depois disso</h2>${depois.map(x=>`<button data-a="abrirDia" data-v="${x.data}"><span>${esc(x.titulo)}</span><span>${br(x.data).slice(0,5)}, ${semana(x.data).replace('-feira','')}</span></button>`).join('')}</section>`:''}<div class="duplo"><button class="freq" data-a="ir" data-v="frequencia"><b>${f.pct==null?'—':f.pct+'%'}</b>${medidor(f.pct)}Frequência na roda</button><button class="${cor}" data-a="ir" data-v="mensalidade"><b>${texto}</b>Mensalidade</button></div>
   ${botoesPortais()?`<div class="portais">${botoesPortais()}</div>`:''}
-  <div class="grade">${bt('votacoes','votar','Votações')}${bt('membros','membros','Membros')}${bt('gestao','gestao','Gestão')}${bt('memoria','memoria','Memória do Hrafnvegr')}${bt('solicitacoes','carta','Solicitações')}${bt('avisos','sino','Avisos',avisosNovos())}</div></div>`;
+  <div class="grade">${bt('votacoes','votar','Votações')}${bt('membros','membros','Membros')}${bt('gestao','gestao','Gestão')}${bt('memoria','memoria','Memória do Hrafnvegr')}${bt('solicitacoes','carta','Solicitações')}</div></div>`;
 },
 calendario(){
   const v=VISTA.cal, l=v==='passadas'?tudo().filter(e=>e.data<P.hoje).sort((a,b)=>b.data.localeCompare(a.data)):futuros(), mes=e=>nomeMes(e.data)+' de '+e.data.slice(0,4);
@@ -1026,8 +1067,8 @@ mensalidade(){
   const aberta=x=>!x.pagoEm&&x.isenta!=='sim', deve=men.filter(x=>aberta(x)&&x.vencimento<P.hoje);
   return `<h1>Mensalidade</h1><p>Tesouraria: <span class="${cor==='verde'?'ok':cor==='vermelho'?'falta':'quando'}">${t}</span>${deve.length?`. ${deve.length} atrasada(s), somando ${reaisTxt(deve.reduce((s,x)=>s+faltaP(x),0))}`:''}</p>${P.pix?`<div class="caixa pix"><span>Pix do coven: <b>${esc(P.pix)}</b></span><button data-a="copiarPix">Copiar</button></div>`:''}
   ${tabela(['Mês','Valor','Situação',''],men.map(x=>[nomeMes(x.mes)+' de '+x.mes.slice(0,4),reais(x.valor)+(aberta(x)&&+x.pago?`<div class="fraco">falta ${reaisTxt(faltaP(x))}</div>`:''),`<span class="${!aberta(x)?'ok':x.vencimento<P.hoje?'falta':'fraco'}">${x.isenta==='sim'?'Isenta':x.pagoEm?'Paga em '+br(x.pagoEm):x.vencimento<P.hoje?'Atrasada':(x.acordoId?'Acordo: vence ':'Vence ')+br(x.vencimento)}</span>`,
-    aberta(x)?(pedidoAberto('pagamento',x.id)?'<span class="quando">Em conferência</span>':`<button type="button" class="fino" data-a="solicitar" data-v="pagamento" data-id="${x.id}">Já paguei</button>`):'']),'Nenhuma mensalidade lançada para você.')}${(P.cobrancas||[]).length?`<h2>Outras cobranças</h2>${tabela(['Cobrança','Valor','Situação',''],[...P.cobrancas].sort((a,b)=>!!a.pagoEm-!!b.pagoEm||b.vencimento.localeCompare(a.vencimento)).map(x=>[esc(x.titulo)+(x.obs?`<div class="fraco">${esc(x.obs)}</div>`:''),reais(x.valor)+(!x.pagoEm&&+x.pago?`<div class="fraco">falta ${reaisTxt(faltaP(x))}</div>`:''),`<span class="${sitCob(x)[0]}">${sitCob(x)[1]}</span>`,
-    x.pagoEm?'':pedidoAberto('pagamento',x.id)?'<span class="quando">Em conferência</span>':`<button type="button" class="fino" data-a="solicitar" data-v="pagamento" data-id="${x.id}">Já paguei</button>`]))}`:''}`;
+    aberta(x)?(pedidoAberto('pagamento',x.id)?'<span class="quando">Em conferência</span>':botaoPix(x.id)+`<button type="button" class="fino" data-a="solicitar" data-v="pagamento" data-id="${x.id}">Já paguei</button>`):'']),'Nenhuma mensalidade lançada para você.')}${(P.cobrancas||[]).length?`<h2>Outras cobranças</h2>${tabela(['Cobrança','Valor','Situação',''],[...P.cobrancas].sort((a,b)=>!!a.pagoEm-!!b.pagoEm||b.vencimento.localeCompare(a.vencimento)).map(x=>[esc(x.titulo)+(x.obs?`<div class="fraco">${esc(x.obs)}</div>`:''),reais(x.valor)+(!x.pagoEm&&+x.pago?`<div class="fraco">falta ${reaisTxt(faltaP(x))}</div>`:''),`<span class="${sitCob(x)[0]}">${sitCob(x)[1]}</span>`,
+    x.pagoEm?'':pedidoAberto('pagamento',x.id)?'<span class="quando">Em conferência</span>':botaoPix(x.id)+`<button type="button" class="fino" data-a="solicitar" data-v="pagamento" data-id="${x.id}">Já paguei</button>`]))}`:''}`;
 },
 frequencia(){
   const op=[...new Set([P.roda,...P.rodas.map(r=>r.roda)])].sort((a,b)=>b-a), r=rodaVista(+(FILTROS.freq.roda||P.roda)), f=r.meu, vigente=r.roda===P.roda;
@@ -1137,7 +1178,7 @@ function desenhar(){
   const menu=[['calendario','calendario','Calendário'],['mensalidade','moeda','Mensalidade'],['inicio','','Início'],['frequencia','freq','Frequência'],['biblioteca','livro','Biblioteca']];
   const pend=temPainel()?totalPendencias():0;
   app.innerHTML=`<header><div class="lado"><button class="ic" data-a="menu" aria-label="Abrir menu">${ico('menu')}</button><button class="conta" data-a="ir" data-v="conta" aria-label="Minha conta e configurações">${avatar(eu())}</button></div>
-  <button class="emblema" data-a="ir" data-v="inicio" aria-label="Início"><img src="emblema.png" alt="Coven Hrafnvegr"></button><div class="lado">${temPainel()?`<button class="gestao" data-a="ir" data-v="painel">Painel${pend?` <span class="conta-n" aria-label="${pend} pendências">${pend}</span>`:''}</button>`:''}${botaoSol()}</div></header>
+  <button class="emblema" data-a="ir" data-v="inicio" aria-label="Início"><img src="emblema.png" alt="Coven Hrafnvegr"></button><div class="lado">${temPainel()?`<button class="gestao" data-a="ir" data-v="painel" title="Painel" aria-label="Painel${pend?`, ${pend} pendência(s)`:''}">${ico('grafico')}<span class="nome">Painel</span>${pend?` <span class="conta-n" aria-hidden="true">${pend}</span>`:''}</button>`:''}${botaoSino()}${botaoSol()}</div></header>
   <aside class="lateral gaveta-l" aria-label="Índice">${indice()}</aside><main class="m-${tela}">${TELAS[tela]()}</main><nav>${menu.map(([k,i,n])=>`<button class="${i?'':'centro'}" data-a="ir" data-v="${k}" ${tela===k?'aria-current="page"':''}>${i?ico(i):`<span class="bola"><svg viewBox="0 0 100 100" aria-hidden="true">${CORVO}</svg></span>`}${n}</button>`).join('')}</nav>`;
   $('.lateral').scrollTop=rolado;
   const f=$('#foto'); if(f)f.onchange=()=>trocarFoto(f.files[0]);
@@ -1335,7 +1376,7 @@ const A={
     const proprio=e.tipo==='outro';
     janela(e.id?'Alterar data':'Nova data',campo('titulo',e.tipo==='sabá'?'Sabá (o nome é fixo)':'Título',e.titulo,'text',e.tipo==='sabá'?'readonly':'required')+
       (proprio&&!e.extra?campo('tipoNome','Tipo (ex.: estudo, ritual, reunião)',e.tipoNome)+(supremo()?lista('conta','Conta frequência? (obrigatório)',[['','Não'],['sim','Sim']],e.conta):''):'')+
-      campo('data','Dia',e.data,'date','required')+'<p class="semana" id="c_semana"></p>'+campo('hora','Hora',e.hora,'time')+campo('local','Local (vazio aparece “a confirmar”)',e.local)+campo('descricao','Descrição',e.descricao,'area')+
+      campo('data','Dia',e.data,'date','required')+'<p class="semana" id="c_semana"></p>'+(v=>v?`<p class="fraco">${v} pessoa(s) já confirmaram. Se o dia mudar, elas são avisadas e confirmam de novo.</p>`:'')(e.id&&e.data>=P.hoje?P.respostas.filter(x=>x.eventoId===e.id&&x.resposta==='vou').length:0)+campo('hora','Hora',e.hora,'time')+campo('local','Local (vazio aparece “a confirmar”)',e.local)+campo('descricao','Descrição',e.descricao,'area')+
       (proprio?'<label for="c_img">Imagem do evento (opcional)</label><input id="c_img" type="file" accept="image/*">'+(e.temImagem?lista('removerImagem','Imagem atual',[['','Manter'],['1','Retirar']],''):''):'')+
       listaGraus('grauMinimo','Quem participa (a partir de)',e.grauMinimo,supremo()?4:+eu().grau)+lista('avisar','Avisar os membros agora?',[['','Não'],['1','Sim']],'')+
       (e.id&&podeExcluir(e)?`<div class="acoes"><button type="button" data-a="excluirEvento" data-id="${e.id}">Excluir data</button></div>`:''),
@@ -1368,8 +1409,8 @@ const A={
   },
   excluirEvento(b){
     const e=P.eventos.find(x=>x.id===b.dataset.id), n=P.respostas.filter(x=>x.eventoId===e.id&&x.presenca).length, v=e.data>=P.hoje?P.respostas.filter(x=>x.eventoId===e.id&&x.resposta==='vou').length:0;
-    janela('Excluir data',`<p style="margin-top:12px"><b>${esc(e.titulo)}</b><br>${br(e.data)}, ${semana(e.data)}</p>${n?`<p class="falta">Essa data tem chamada de ${n} pessoa(s). As presenças e faltas também serão apagadas, e a frequência de todos será recalculada.</p>`:''}${v?`<p class="falta">${v} pessoa(s) já confirmaram que vão. Elas não são avisadas automaticamente.</p>`:''}${e.data>=P.hoje&&(e.tipo==='sabá'||e.chave)?'<p class="falta">Essa data faz parte da Roda do Ano e não volta sozinha. Se só mudou o dia, prefira Alterar.</p>':''}<p class="fraco">Não dá para desfazer.</p>`,
-      async()=>{await agir('excluirEvento',{id:e.id},'Data excluída.');fechar()},'Excluir data');
+    janela('Excluir data',`<p style="margin-top:12px"><b>${esc(e.titulo)}</b><br>${br(e.data)}, ${semana(e.data)}</p>${n?`<p class="falta">Essa data tem chamada de ${n} pessoa(s). As presenças e faltas também serão apagadas, e a frequência de todos será recalculada.</p>`:''}${v?`<p class="falta">${v} pessoa(s) já confirmaram que vão. Elas recebem um aviso.</p>`:''}${e.data>=P.hoje&&(e.tipo==='sabá'||e.chave)?'<p class="falta">Essa data faz parte da Roda do Ano e não volta sozinha. Se só mudou o dia, prefira Alterar.</p>':''}<p class="fraco">Não dá para desfazer.</p>`,
+      async()=>{const x=await agir('excluirEvento',{id:e.id});fechar();avisar(x&&x.avisados?`Data excluída. ${x.avisados} pessoa(s) avisada(s).`:'Data excluída.')},'Excluir data');
   },
   verLista(b){baixarArquivo('lista',b.dataset.id,true)},
   chamada(b){
@@ -1414,7 +1455,7 @@ const A={
       campo('email','E-mail',m.email,'email')+campo('telefone','Telefone',m.telefone,'tel')+campo('nascimento','Nascimento',m.nascimento,'date')+
       (m.papel==='supremo'?'':lista('afastado','Afastado do coven?',[['','Não'],['sim','Sim']],m.afastado)+campo('voltaPrevista','Se afastado, volta prevista (opcional)',m.voltaPrevista,'date'))+
       `<details class="mais"><summary>Emergência e saúde</summary>${camposCuidado(m)}</details>`+
-      (s?listaGraus('grau','Grau (libera a biblioteca)',m.grau)+
+      (s?lista('grau','Grau (libera a biblioteca)',GRAUS.map((g,i)=>[i,g]).filter(([i])=>!m.id||i>=+(m.grau||0)),m.grau||0)+(m.id&&+m.grau?'<p class="fraco">O grau só avança: não existe regressão.</p>':'')+
         (m.papel==='supremo'?'':lista('ativo','Desligado do coven?',[['sim','Não'],['nao','Sim (fica sem acesso)']],m.ativo))+lista('fundador','Selo de Fundador',[['','Não'],['sim','Sim']],m.fundador)+
         campo('ingresso','No coven desde',m.ingresso,'date')+camposDatas(m):''),
       async f=>{const r=await agir('salvarMembro',{id:m.id,...dadosDo(f)},'Cadastro salvo.');r?mostrarAcesso(r):fechar()});
@@ -1525,6 +1566,15 @@ Object.assign(A,{
       ...(ins.nome?[{titulo:'Ficha de inscrição',colunas:['Dado','Valor'],linhas:linhasCand(ins).filter(x=>x[1])}]:[]),
       {titulo:'Frequência',colunas:['Data','Evento','Presença'],linhas:pres},{titulo:'Mensalidades',colunas:['Mês','Vencimento','Situação','Valor'],moeda:[3],linhas:men.map(x=>[mesCurto(x.mes),br(x.vencimento),x.isenta==='sim'?'Isenta':x.pagoEm?'Paga em '+br(x.pagoEm):'Em aberto',+x.valor])}]});
   },
+  async pagarPix(b){
+    const id=b.dataset.id, x=P.mensalidades.find(x=>x.id===id)||P.cobrancas.find(x=>x.id===id), v=faltaP(x), cod=codigoPix(P.pix,v);
+    janela(x.mes?'Mensalidade de '+nomeMes(x.mes):x.titulo,`<div class="centro-t"><p style="font-size:1.6rem;margin-top:8px"><b>${reaisTxt(v)}</b></p>${cod?'<div class="qr" role="img" aria-label="QR Code do Pix com o valor"></div><p class="fraco">Abra o app do banco e leia o código. No próprio celular, copie o código e cole em Pix copia e cola. O valor já vai preenchido.</p>':'<p class="quando">A chave cadastrada não permite gerar o QR Code. Copie a chave e digite o valor no banco.</p>'}<p class="fraco">Chave: <b>${esc(P.pix)}</b></p></div>
+      <div class="acoes">${cod?`<button type="button" class="forte" data-a="copiarCodigo" data-id="${id}">Copiar código Pix</button>`:''}<button type="button" data-a="copiarPix">Copiar só a chave</button>${pedidoAberto('pagamento',id)?'':`<button type="button" data-a="solicitar" data-v="pagamento" data-id="${id}">Já paguei</button>`}</div>`);
+    if(!cod)return;const alvo=$('#janela .qr');
+    try{const q=await motorQr();q.stringToBytes=q.stringToBytesFuncs['UTF-8'];const m=q(0,'M');m.addData(cod);m.make();const n=m.getModuleCount();let d='';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(m.isDark(i,j))d+=`M${j+4} ${i+4}h1v1h-1z`;alvo.innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path fill="#000" d="${d}"/></svg>`}
+    catch(e){alvo.outerHTML='<p class="quando">Não consegui desenhar o QR Code. Use o botão Copiar código Pix.</p>'}
+  },
+  async copiarCodigo(b){const id=b.dataset.id, x=P.mensalidades.find(x=>x.id===id)||P.cobrancas.find(x=>x.id===id);try{await navigator.clipboard.writeText(codigoPix(P.pix,faltaP(x)));avisar('Código copiado. No banco, escolha Pix copia e cola.')}catch(e){avisar('Não consegui copiar. Use o QR Code ou a chave.',true)}},
   async copiarPix(){try{await navigator.clipboard.writeText(P.pix);avisar('Chave Pix copiada.')}catch(e){avisar('Não consegui copiar. Toque e segure a chave para copiar.')}},
   agenda(b){
     const e=tudo().find(x=>x.id===b.dataset.id), hora=/^\d\d:\d\d/.test(e.hora), t=x=>String(x||'').replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n'), utc=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
@@ -1638,16 +1688,22 @@ async function motorPdf(){
 const chavePagina=k=>'hv_pag_'+k;
 async function lerPdf(chave,nome,buscar){
   const d=$('#leitor');
-  d.innerHTML=`<div class="l-topo"><h3>${esc(nome)}</h3><button type="button" data-l="menos" aria-label="Diminuir">−</button><button type="button" data-l="mais" aria-label="Aumentar">+</button><button type="button" data-l="baixar">Baixar</button><button type="button" data-l="fechar">Fechar</button></div>
-  <div class="l-mesa" tabindex="0"><p class="l-espera" role="status">Abrindo o livro…</p><div class="l-livro" hidden><div class="l-folha l-e"></div><div class="l-folha l-d"></div><div class="l-vira" hidden><div class="l-folha l-frente"></div><div class="l-folha l-verso"></div></div></div></div>
+  d.innerHTML=`<div class="l-topo"><h3>${esc(nome)}</h3><button type="button" data-l="fechar">Fechar</button></div>
+  <div class="l-barra"><button type="button" data-l="buscar" aria-expanded="false" aria-label="Buscar no texto" title="Buscar no texto">${ico('lupa')}</button><button type="button" data-l="marcar" aria-pressed="false" aria-label="Marcar esta página" title="Marcar esta página">${ico('fita')}</button><button type="button" data-l="marcas" aria-expanded="false" aria-label="Ver marcadores" title="Ver marcadores">${ico('indice')}<span class="l-qt"></span></button><button type="button" data-l="noite" aria-pressed="false" aria-label="Fundo escuro" title="Fundo escuro">${ico('luam')}</button><span class="l-vao"></span><button type="button" data-l="menos" aria-label="Diminuir">−</button><button type="button" data-l="mais" aria-label="Aumentar">+</button><button type="button" data-l="baixar">Baixar</button></div>
+  <div class="l-meio">  <div class="l-mesa" tabindex="0"><p class="l-espera" role="status">Abrindo o livro…</p><div class="l-livro" hidden><div class="l-folha l-e"></div><div class="l-folha l-d"></div><div class="l-vira" hidden><div class="l-folha l-frente"></div><div class="l-folha l-verso"></div></div></div></div><aside class="l-painel" hidden></aside></div>
   <div class="l-pe"><button type="button" data-l="volta" aria-label="Página anterior">‹</button><input type="range" min="1" max="1" value="1" aria-label="Ir para a página"><span class="l-num" role="status"></span><button type="button" data-l="passa" aria-label="Próxima página">›</button></div>`;
-  const L=LEITOR={d,chave,nome,p:1,n:0,z:1,duas:false,cache:new Map(),vez:0,virando:false};
+  const L=LEITOR={d,chave,nome,p:1,n:0,z:1,duas:false,cache:new Map(),vez:0,virando:false,marcas:new Map(),txt:[],painel:''};
+  noiteLeitor(L,lembrar('hv_leitor_noite')==='1');buscarMarcas(L);
+  d.oncancel=ev=>{if(L.painel){ev.preventDefault();abrirPainel(L,'')}};
   if(!d.open)d.showModal();
   d.onclose=()=>{if(LEITOR===L)LEITOR=null;L.fim=true;L.obs&&L.obs.disconnect();L.doc&&L.doc.loadingTask.destroy();L.cache.clear();d.innerHTML=''};
   const q=s=>d.querySelector(s);
   d.onclick=ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;
     if(a==='fechar')d.close();else if(a==='baixar'){if(L.arq)baixar(L.arq.nome,bytesDe(L.arq.base64),L.arq.mime)}
-    else if(a==='passa')virar(L,1);else if(a==='volta')virar(L,-1);else zoomLeitor(L,a==='mais'?.5:-.5)};
+    else if(a==='passa')virar(L,1);else if(a==='volta')virar(L,-1);else if(a==='mais'||a==='menos')zoomLeitor(L,a==='mais'?.5:-.5);
+    else if(a==='noite')noiteLeitor(L,!d.classList.contains('l-noite'));else if(a==='buscar'||a==='marcas')abrirPainel(L,L.painel===a?'':a);else if(a==='fecharPainel')abrirPainel(L,'');
+    else if(a==='marcar'){if(L.n)marcarPagina(L)}else if(a==='desmarcar')gravarMarca(L,+b.dataset.n,null);else if(a==='limpar'){L.busca=null;L.achados=null;q('.l-painel input').value='';pintarBusca(L);mostrarAchados(L)}
+    else if(a==='irpag'){irPagina(L,+b.dataset.n);if(d.clientWidth<760)abrirPainel(L,'')}};
   try{
     if(!PDF_ABERTO||PDF_ABERTO.chave!==chave)PDF_ABERTO={chave,arq:await buscar()};
     L.arq=PDF_ABERTO.arq;if(L.fim)return;
@@ -1662,13 +1718,13 @@ async function lerPdf(chave,nome,buscar){
     console.warn(e);q('.l-espera').innerHTML=e.name==='PasswordException'?'Este PDF tem senha. Toque em Baixar para abri-lo fora do app.':'Não consegui abrir este PDF aqui. Toque em Baixar para lê-lo fora do app.';return;
   }
   q('.l-espera').remove();q('.l-livro').hidden=false;
-  const r=q('input');r.max=L.n;r.oninput=()=>numeroLeitor(L,+r.value);r.onchange=()=>irPagina(L,+r.value);
+  const r=q('.l-pe input');r.max=L.n;r.oninput=()=>numeroLeitor(L,+r.value);r.onchange=()=>irPagina(L,+r.value);
   L.obs=new ResizeObserver(()=>{clearTimeout(L.t);L.t=setTimeout(()=>medir(L),60)});L.obs.observe(q('.l-mesa'));
   medir(L);gestos(L);
   q('.l-mesa').focus();
 }
 $('#leitor').addEventListener('keydown',ev=>{
-  const L=LEITOR;if(!L||!L.n||ev.target.type==='range')return;const k=ev.key;
+  const L=LEITOR;if(!L||!L.n||ev.target.tagName==='INPUT')return;const k=ev.key;
   if(k==='ArrowRight'||k==='PageDown'||k===' '&&ev.target.tagName!=='BUTTON')virar(L,1);else if(k==='ArrowLeft'||k==='PageUp')virar(L,-1);
   else if(k==='Home')irPagina(L,1);else if(k==='End')irPagina(L,L.n);else if(k==='+'||k==='=')zoomLeitor(L,.5);else if(k==='-')zoomLeitor(L,-.5);else return;
   ev.preventDefault();
@@ -1699,6 +1755,7 @@ function folha(L,n){
     const v=pg.getViewport({scale:1}), esc1=Math.min(L.w/v.width,L.h/v.height)*Math.min(2,devicePixelRatio||1), s=Math.min(esc1,Math.sqrt(6e6/(v.width*v.height))), t=pg.getViewport({scale:s});
     const x=document.createElement('canvas');x.width=Math.round(t.width);x.height=Math.round(t.height);      // desenha à parte, para a página não piscar
     await pg.render({canvasContext:x.getContext('2d',{alpha:false}),viewport:t,background:'#fff'}).promise;
+    if(L.busca)await grifar(L,n,x.getContext('2d'),t).catch(e=>console.warn(e));
     if(L.fim||vez!==L.vez)return;c.width=x.width;c.height=x.height;c.getContext('2d').drawImage(x,0,0);c.classList.add('ok');x.width=0;
   })().catch(e=>{if(!L.fim){console.warn(e);L.cache.delete(n)}});
   return c;
@@ -1713,12 +1770,79 @@ function assentar(L){
   const q=s=>L.d.querySelector(s), e=esquerda(L);
   if(L.duas){por(q('.l-e'),folha(L,e));por(q('.l-d'),folha(L,e+1))}else{por(q('.l-e'),null);por(q('.l-d'),folha(L,L.p))}
   q('.l-vira').hidden=true;por(q('.l-frente'),null);por(q('.l-verso'),null);L.virando=false;
-  q('input').value=L.p;numeroLeitor(L,L.p);
+  q('.l-pe input').value=L.p;numeroLeitor(L,L.p);fitas(L);
   q('[data-l=volta]').disabled=L.duas?!e:L.p<=1;q('[data-l=passa]').disabled=L.duas?e+2>L.n:L.p>=L.n;
   guardar(chavePagina(L.chave),L.p>1?L.p:null);
   const perto=L.duas?[e+2,e+3,e-1,e-2]:[L.p+1,L.p-1];      // deixa as vizinhas prontas para virar sem espera
   const usa=new Set([...perto,e,e+1,L.p]);for(const k of L.cache.keys())if(!usa.has(k))L.cache.delete(k);
   Promise.resolve((L.cache.get(L.duas&&e?e:L.p)||{}).pronta).then(()=>{if(!L.fim)perto.forEach(n=>folha(L,n))});
+}
+/* ---- fundo escuro, marcadores e busca ---- */
+function noiteLeitor(L,sim){L.d.classList.toggle('l-noite',sim);L.d.querySelector('[data-l=noite]').setAttribute('aria-pressed',sim);guardar('hv_leitor_noite',sim?'1':null)}
+const visiveis=L=>{const e=esquerda(L);return L.duas&&e?[e,e+1].filter(n=>n<=L.n):[L.p]};
+function fitas(L){
+  const q=s=>L.d.querySelector(s), e=esquerda(L), v=visiveis(L), tem=v.some(n=>L.marcas.has(n)), b=q('[data-l=marcar]'), t=tem?'Tirar o marcador desta página':'Marcar esta página';
+  q('.l-e').classList.toggle('marcada',L.duas&&L.marcas.has(e));q('.l-d').classList.toggle('marcada',L.marcas.has(L.duas?e+1:L.p));
+  b.setAttribute('aria-pressed',tem);b.setAttribute('aria-label',t);b.title=t;q('.l-qt').textContent=L.marcas.size||'';
+}
+const porMarcas=(L,r)=>{L.marcas=new Map(r.marcas.map(m=>[m.pagina,m.nota]))};
+function atualizarMarcas(L){if(L.fim)return;if(L.n)fitas(L);if(L.painel==='marcas'&&!L.d.querySelector('.l-painel input:focus'))abrirPainel(L,'marcas')}
+function buscarMarcas(L){L.fila=chamar('marcas',{livro:L.chave},{quieta:true}).then(r=>{porMarcas(L,r);atualizarMarcas(L)}).catch(()=>{})}
+function gravarMarca(L,n,nota){      // aparece na hora; se o servidor recusar, volta ao que está gravado
+  nota===null?L.marcas.delete(n):L.marcas.set(n,nota);atualizarMarcas(L);L.indo=(L.indo||0)+1;
+  L.fila=L.fila.then(()=>chamar('marcarPagina',{livro:L.chave,pagina:n,nota:nota||'',tirar:nota===null},{quieta:true})).then(r=>{if(!--L.indo){porMarcas(L,r);atualizarMarcas(L)}},e=>{L.indo--;avisar(e.message,true);if(!L.fim)return chamar('marcas',{livro:L.chave},{quieta:true}).then(r=>{porMarcas(L,r);atualizarMarcas(L)}).catch(()=>{nota===null?L.marcas.set(n,''):L.marcas.delete(n);atualizarMarcas(L)})});
+}
+function marcarPagina(L){const v=visiveis(L), tem=v.filter(n=>L.marcas.has(n));if(tem.length)tem.forEach(n=>gravarMarca(L,n,null));else{gravarMarca(L,L.p,'');avisar('Página '+L.p+' marcada.')}}
+function abrirPainel(L,qual){
+  const p=L.d.querySelector('.l-painel');L.painel=qual;p.hidden=!qual;
+  ['buscar','marcas'].forEach(k=>L.d.querySelector(`[data-l=${k}]`).setAttribute('aria-expanded',k===qual));
+  if(!qual){p.innerHTML='';return L.d.querySelector('.l-mesa').focus()}
+  const topo=t=>`<div class="l-pt"><h3>${t}</h3><button type="button" data-l="fecharPainel" aria-label="Fechar painel">✕</button></div>`;
+  if(qual==='marcas'){
+    p.innerHTML=topo('Marcadores')+([...L.marcas].sort((a,b)=>a[0]-b[0]).map(([n,t])=>`<div class="l-marca"><button type="button" data-l="irpag" data-n="${n}">Página ${n}</button><input type="text" maxlength="120" data-nota="${n}" value="${esc(t)}" placeholder="Escreva um lembrete" aria-label="Lembrete da página ${n}"><button type="button" data-l="desmarcar" data-n="${n}" aria-label="Tirar o marcador da página ${n}">✕</button></div>`).join('')||'<p>Nenhuma página marcada. Toque na fita para marcar a página aberta.</p>')+'<p class="l-nota">Só você vê seus marcadores. Eles aparecem em qualquer aparelho onde você entrar.</p>';
+    p.onchange=ev=>{const n=+ev.target.dataset.nota;if(n&&L.marcas.has(n))gravarMarca(L,n,ev.target.value.trim())};return;
+  }
+  p.onchange=null;
+  p.innerHTML=topo('Buscar no texto')+`<form class="l-busca"><input type="search" enterkeyhint="search" placeholder="Palavra ou frase" aria-label="O que procurar" value="${esc(L.termo||'')}"><button class="forte">Buscar</button></form><div class="l-achados" role="status"></div>`;
+  p.querySelector('form').onsubmit=ev=>{ev.preventDefault();buscarNoLivro(L,p.querySelector('input').value)};mostrarAchados(L);p.querySelector('input').focus();
+}
+const semAc=s=>{let r='';for(let i=0;i<s.length;i++)r+=(s[i].normalize('NFD')[0].toLowerCase()[0])||s[i];return r};      // mesmo tamanho do original, para achar o lugar na página
+async function textoDa(L,n){
+  if(L.txt[n])return L.txt[n];
+  const c=await (await L.doc.getPage(n)).getTextContent();let s='', o='';const l=[];
+  for(const it of c.items){if(it.str){l.push([o.length,it]);o+=it.str}if(it.hasEOL)o+=' '}
+  s=semAc(o);return L.txt[n]={s,o,l};
+}
+async function buscarNoLivro(L,termo){
+  termo=termo.trim();L.termo=termo;if(!L.n)return;const vez=L.vezBusca=(L.vezBusca||0)+1;
+  if(termo.length<2){L.achados={erro:'Escreva pelo menos 2 letras.'};return mostrarAchados(L)}
+  const re=new RegExp(semAc(termo.normalize('NFC')).split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'),'g');
+  L.busca=re;L.achados={l:[],p:0,letras:0};pintarBusca(L);mostrarAchados(L);
+  for(let n=1;n<=L.n;n++){
+    let t;try{t=await textoDa(L,n)}catch(e){continue}
+    if(L.fim||vez!==L.vezBusca)return;L.achados.letras+=t.s.length;L.achados.p=n;
+    for(const m of t.s.matchAll(re)){if(L.achados.l.length>=300)break;const a=Math.max(0,m.index-32), b=m.index+m[0].length;L.achados.l.push({n,html:(a?'…':'')+esc(t.o.slice(a,m.index))+'<mark>'+esc(t.o.slice(m.index,b))+'</mark>'+esc(t.o.slice(b,b+40))+'…'})}
+    if(L.achados.l.length>=300){L.achados.p=L.n;break}
+    if(n%8===0){mostrarAchados(L);await new Promise(r=>setTimeout(r))}
+  }
+  mostrarAchados(L);
+}
+function pintarBusca(L){L.cache.clear();L.vez++;if(!L.virando)assentar(L)}
+function mostrarAchados(L){
+  const x=L.d.querySelector('.l-achados'), a=L.achados;if(!x)return;if(!a){x.innerHTML='<p>Acentos e maiúsculas não fazem diferença.</p>';return}
+  if(a.erro){x.innerHTML=`<p>${a.erro}</p>`;return}
+  const fim=a.p>=L.n, k=a.l.length;
+  x.innerHTML=`<p>${!fim?`Procurando… ${a.p} de ${L.n} páginas. ${k} encontrado(s).`:k?(k>=300?'Mostrando os primeiros 300.':k+(k===1?' encontrado.':' encontrados.')):a.letras<L.n*3?'As páginas deste PDF são imagens, sem texto para procurar.':'Nada encontrado.'}${fim?' <button type="button" data-l="limpar">Limpar</button>':''}</p>`+a.l.map(r=>`<button type="button" class="l-achado" data-l="irpag" data-n="${r.n}"><b>Página ${r.n}</b><span>${r.html}</span></button>`).join('');
+}
+async function grifar(L,n,c,t){
+  const re=L.busca, T=await textoDa(L,n);if(!re)return;
+  c.save();c.globalCompositeOperation='multiply';c.fillStyle='#ffd84d';
+  for(const m of T.s.matchAll(re)){const a=m.index, b=a+m[0].length;
+    for(const [ini,it] of T.l){const fim=ini+it.str.length;if(fim<=a||ini>=b)continue;
+      const M=pdfjs.Util.transform(t.transform,it.transform), h=Math.hypot(M[2],M[3]), w=it.width*t.scale, i=Math.max(a,ini)-ini, f=Math.min(b,fim)-ini;
+      c.font=`${h}px serif`;const larg=x=>c.measureText(it.str.slice(0,x)).width, tot=larg(it.str.length)||1, x1=w*larg(i)/tot, x2=w*larg(f)/tot;
+      c.save();c.translate(M[4],M[5]);c.rotate(Math.atan2(M[1],M[0]));c.fillRect(x1-h*.06,-h*.9,x2-x1+h*.12,h*1.18);c.restore()}}
+  c.restore();
 }
 function irPagina(L,n){if(L.virando)return;L.p=Math.min(L.n,Math.max(1,n));assentar(L)}
 /* arma a folha que vai virar; devolve falso se não há para onde ir */
@@ -2225,7 +2349,7 @@ function formCand(c,op){
     `${op.novo&&gereCand()?'<div class="acoes"><button type="button" data-arquivo>Já se inscreveu antes? Buscar no arquivo</button></div>':''}
     ${op.de?'<p class="ajuda">Os dados da inscrição anterior já estão aqui. Confira e corrija o que mudou.</p>':'<p class="ajuda">Preencha com a pessoa ao lado, se puder. Os campos com * são obrigatórios.</p>'}
     <div class="cand-topo"><span class="avatar grande">${jpeg(c.foto)?`<img src="${c.foto}" alt="Foto escolhida">`:ico('pessoa')}</span><div><label for="c_fotoCand" style="margin-top:0">Foto do candidato</label><input id="c_fotoCand" type="file" accept="image/*">${c.foto?'<button type="button" class="texto" data-semfoto>Tirar a foto</button>':''}</div></div>
-    <h4 class="parte">Quem é</h4>${t('nome','Nome completo *','required')}${t('nomeMagico','Nome mágico ou como gosta de ser chamado')}
+    <h4 class="parte">Quem é</h4>${t('nome','Nome completo *','required')}
     ${dupla(t('nascimento','Data de nascimento *',`required max="${P.hoje}"`,'date'),lista('estadoCivil','Estado civil',[['',''],...CIVIL.map(x=>[x,x])],c.estadoCivil||''))}${dupla(t('profissao','Profissão'),t('naturalidade','Cidade onde nasceu'))}
     <h4 class="parte">Contato</h4>${dupla(t('telefone','Telefone / WhatsApp *','required placeholder="(92) 90000-0000"','tel'),t('email','E-mail','','email'))}${t('rede','Instagram ou outra rede')}
     <h4 class="parte">Endereço</h4>${dupla(t('cep','CEP','inputmode="numeric" maxlength="9"'),t('bairro','Bairro'))}${t('rua','Rua ou avenida')}${dupla(t('numero','Número'),t('complemento','Complemento'))}${dupla(t('cidade','Cidade *','required'),lista('uf','Estado',[['',''],...UFS.map(x=>[x,x])],c.uf||(op.novo?'AM':'')))}
@@ -2368,7 +2492,7 @@ caixa(S){
 },
 cobr(S){
   const v=VISTA.cobr, T=S.taxasGrau, topo=`<p class="ajuda">Para o que não é mensalidade: taxa de grau, camiseta, viagem, material. Você escolhe quem paga e quanto. Atraso aqui não bloqueia o membro no app.</p>
-  <div class="grandes">${acaoGrande('novaCob','caminho','Taxa do Grau','Para quem vai passar de um grau para outro','data-v="grau"')}${acaoGrande('novaCob','nota','Cobrança avulsa','Você dá o nome, o valor e escolhe os membros','data-v="avulsa"')}</div>
+  <div class="grandes">${acaoGrande('novaCob','caminho','Taxa do Grau','Só para quem está no grau anterior','data-v="grau"')}${acaoGrande('novaCob','nota','Cobrança avulsa','Você dá o nome, o valor e escolhe os membros','data-v="avulsa"')}</div>
   <div class="linha-acao"><span><b>Valores da Taxa do Grau</b><br><span class="fraco">${[1,2,3,4].map(g=>GRAUS[g]+': '+(T[g]?reaisTxt(T[g]):'sem valor')).join('. ')}.</span></span><button type="button" data-a="taxasGrau">Mudar</button></div>${abas('cobr',[['abertas','Em aberto'],['fechadas','Encerradas']])}`;
   const lotes={};S.cobrancas.forEach(x=>(lotes[x.loteId]=lotes[x.loteId]||[]).push(x));
   const l=Object.values(lotes).reverse().filter(g=>g.some(cobAberta)===(v==='abertas')&&(!FILTROS.cobr.busca||g.some(x=>bate(FILTROS.cobr.busca,x.titulo,nomeS(x.membroId)))));
@@ -2377,7 +2501,7 @@ cobr(S){
     return `<article class="caixa"><h3>${esc(x.titulo)}</h3><p class="fraco">Criada em ${br(x.criadoEm)} por ${esc(x.autorNome)}${x.cofreId?'. Vai para o cofrinho '+esc(nomeCofre(x.cofreId)):''}${x.obs?'. '+esc(x.obs):''}</p>
     ${cobra.length?`<p><b>${pagas.length} de ${cobra.length} ${cobra.length===1?'pagou':'pagaram'}</b>. Recebido ${reaisTxt(jaPago(cobra))}. Falta ${reaisTxt(somaCob(falta))}.</p><span class="medidor largo"><i class="verde" style="width:${100*pagas.length/cobra.length}%"></i></span>`:''}
     <details class="mais" data-lote="${x.loteId}" ${LOTES[x.loteId]??g.length<=5?'open':''}><summary>${g.length===1?'Ver o membro':'Ver os '+g.length+' membros'}</summary>${[...g].sort((a,b)=>cobAberta(b)-cobAberta(a)||nomeS(a.membroId).localeCompare(nomeS(b.membroId))).map(y=>linhaCob(y,esc(nomeS(y.membroId)))).join('')}</details>
-    ${falta.length?`<div class="acoes"><button type="button" data-a="avisarCob" data-id="${x.loteId}">Avisar quem falta pagar (${falta.length})</button></div>`:''}</article>`},{vazio:`<p class="caixa">${v==='abertas'?'Nenhuma cobrança em aberto.':'Nenhuma cobrança encerrada.'}</p>`});
+    ${falta.length?`<div class="acoes"><button type="button" data-a="avisarCob" data-id="${x.loteId}">Avisar quem falta pagar (${falta.length})</button><button type="button" data-a="excluirCob" data-lote="${x.loteId}">Excluir cobrança</button></div>`:`<div class="acoes"><button type="button" data-a="excluirCob" data-lote="${x.loteId}">Excluir cobrança</button></div>`}</article>`},{vazio:`<p class="caixa">${v==='abertas'?'Nenhuma cobrança em aberto.':'Nenhuma cobrança encerrada.'}</p>`});
 },
 cofres(S){
   const l=cofresAtivos(), guardado=l.reduce((s,c)=>s+Math.round(c.saldo*100),0)/100;
@@ -2386,7 +2510,7 @@ cofres(S){
   <div class="acoes"><button class="forte" data-a="cofre">Novo cofrinho</button>${l.length?'<button data-a="moverCofre">Mover dinheiro</button>':''}</div>
   <div class="cofres">${l.map(c=>{const pc=+c.meta?Math.min(100,Math.floor(100*c.saldo/c.meta)):0;
     return `<article class="caixa cofre"><div class="cofre-t">${icoCofre(c.icone)}<div class="corpo"><h3>${esc(c.nome)}</h3><b class="cofre-v">${reaisTxt(c.saldo)}</b></div></div>${c.obs?`<p class="fraco">${esc(c.obs)}</p>`:''}${+c.meta?`<span class="medidor largo"><i class="verde" style="width:${pc}%"></i></span><p class="fraco">${c.saldo>=+c.meta?'Meta de '+reaisTxt(c.meta)+' alcançada':pc+'% da meta de '+reaisTxt(c.meta)+'. Faltam '+reaisTxt(c.meta-c.saldo)}.</p>`:''}
-    <div class="acoes"><button type="button" class="fino forte" data-a="moverCofre" data-para="${c.id}">Guardar</button>${c.saldo>0?`<button type="button" class="fino" data-a="moverCofre" data-de="${c.id}">Retirar</button>`:''}${botaoFino('verCofre',c.id,'Ver movimentos')}${botaoFino('cofre',c.id,'Editar')}</div></article>`}).join('')||'<p class="caixa">Nenhum cofrinho ainda. Exemplos: Festas, Velas e ervas, Reserva, Sede do coven.</p>'}</div>`;
+    <div class="acoes"><button type="button" class="fino forte" data-a="moverCofre" data-para="${c.id}">Guardar</button>${c.saldo>0?`<button type="button" class="fino" data-a="moverCofre" data-de="${c.id}">Retirar</button>`:''}${botaoFino('verCofre',c.id,'Ver movimentos')}${botaoFino('cofre',c.id,'Editar')}${botaoFino('concluirCofre',c.id,'Concluir')}${botaoFino('excluirCofre',c.id,'Excluir')}</div></article>`}).join('')||'<p class="caixa">Nenhum cofrinho ainda. Exemplos: Festas, Velas e ervas, Reserva, Sede do coven.</p>'}</div>${(f=>f.length?`<h2>Concluídos</h2>${paginar('sc_cofim',f,c=>`<div class="linha-acao"><span><b>${esc(c.nome)}</b>${c.fimEm?`<br><span class="fraco">Em ${br(c.fimEm)}</span>`:''}</span><span class="botoes">${botaoFino('verCofre',c.id,'Ver movimentos')}${(l=>l?botaoFino('verLanc',l.id,'Ver a baixa'):'')([...S.caixa].reverse().find(x=>x.cofreId===c.id&&x.tipo==='saida'&&!x.estornoDe&&!x.estornadoPor&&c.fimEm&&x.quando.slice(0,10)>=c.fimEm))}</span></div>`)}`:'')([...S.cofres].reverse().filter(c=>c.arquivado==='sim'))}`;
 },
 contas(S){
   const atual=S.hoje.slice(0,7), meses=[...S.painel.meses].reverse().filter(m=>m.receitas||m.despesas);
@@ -2418,8 +2542,8 @@ mais(S){
 const LOTES={};document.addEventListener('toggle',ev=>{const k=ev.target.dataset&&ev.target.dataset.lote;if(k)LOTES[k]=ev.target.open},true);      // lembra quais listas estão abertas
 const cobAberta=x=>!x.pagoEm&&x.cancelada!=='sim', somaCob=l=>l.reduce((s,x)=>s+Math.round(faltaP(x)*100),0)/100;
 const sitCob=x=>x.cancelada==='sim'?['fraco','Cancelada']:x.pagoEm?['ok','Paga em '+br(x.pagoEm)]:x.vencimento<P.hoje?['falta','Atrasada desde '+br(x.vencimento)]:['quando','Vence em '+br(x.vencimento)];
-const linhaCob=(x,rotulo)=>`<div class="linha-acao"><span><b>${rotulo}</b><br><span class="fraco">${reaisTxt(x.valor)}${cobAberta(x)&&+x.pago?`, falta ${reaisTxt(faltaP(x))}`:''}</span> <span class="${sitCob(x)[0]}">${sitCob(x)[1]}</span></span><span class="botoes">${cobAberta(x)?botaoFino('receberCob',x.id,'Recebi'):''}${x.cancelada==='sim'?'':botaoFino('opcoesCob',x.id,'Opções')}</span></div>`;
-const cofresAtivos=()=>SS().cofres.filter(c=>c.arquivado!=='sim'), nomeCofre=id=>(SS().cofres.find(c=>c.id===id)||{}).nome||'encerrado';
+const linhaCob=(x,rotulo)=>`<div class="linha-acao"><span><b>${rotulo}</b><br><span class="fraco">${reaisTxt(x.valor)}${cobAberta(x)&&+x.pago?`, falta ${reaisTxt(faltaP(x))}`:''}</span> <span class="${sitCob(x)[0]}">${sitCob(x)[1]}</span></span><span class="botoes">${cobAberta(x)?botaoFino('receberCob',x.id,'Recebi'):''}${botaoFino('opcoesCob',x.id,'Opções')}</span></div>`;
+const cofresAtivos=()=>SS().cofres.filter(c=>!c.arquivado), nomeCofre=id=>(c=>c?c.nome+(c.arquivado==='excluido'?' (excluído)':c.arquivado?' (concluído)':''):'encerrado')(SS().cofres.find(c=>c.id===id));
 const ICONES_COFRE={porco:['Porquinho','M4 12a7 5.500 0 0114 0 7 5.500 0 01-2 4v3h-3v-1.500h-4V19H6v-3a6 6 0 01-2-4zM18 10.500h2.500v3L18 14.500M9 7.500a5 5 0 014 0M7.500 11h.01'],vela:['Vela','M9 10h6v11H9zM12 10V8M12 2.500c1.800 2 2 3 2 3.700a2 2 0 01-4 0c0-.7.2-1.700 2-3.700zM6 21h12'],lua:['Lua','M19 14.500A8 8 0 019.500 5a8 8 0 109.500 9.500zM17 4v4M15 6h4'],festa:['Festa','M7 3h10l-1 7a4 4 0 01-8 0zM12 14v6M8 20.500h8M7.500 7h9'],templo:['Sede','M3 10l9-6 9 6zM5 10v9M10 10v9M14 10v9M19 10v9M3 20h18'],livro:['Livros','M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14'],erva:['Ervas','M12 21V9M12 13c-5 0-7-3-7-7 5 0 7 3 7 7zM12 10c0-4 2-7 7-7 0 5-3 7-7 7'],socorro:['Reserva','M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM12 8.500v7M8.500 12h7']};
 const icoCofre=n=>`<svg class="i ico-cofre" viewBox="0 0 24 24" aria-hidden="true"><path d="${(ICONES_COFRE[n]||ICONES_COFRE.porco)[1]}"/></svg>`;
 const listaCofres=(nome,rotulo,v,livre='Dinheiro livre')=>lista(nome,rotulo,[['',livre+(livre==='Dinheiro livre'?' ('+reaisTxt(SS().livre)+')':'')],...cofresAtivos().map(c=>[c.id,c.nome+' ('+reaisTxt(c.saldo)+')'])],v||'');
@@ -2459,18 +2583,18 @@ function formLanc(c,tipo){
 Object.assign(A,{
   novaCob(b){
     const S=SS(), grau=b.dataset.v==='grau', ms=S.membros.filter(m=>m.ativo==='sim').sort(nomeAZ);
-    janela(grau?'Cobrar Taxa do Grau':'Nova cobrança avulsa',(grau?lista('grau','Para qual grau vão passar?',[1,2,3,4].map(g=>[g,GRAUS[g]]),1):campo('titulo','O que está sendo cobrado?','','text','required maxlength="80" placeholder="Ex.: camiseta do coven"'))+
+    janela(grau?'Cobrar Taxa do Grau':'Nova cobrança avulsa',(grau?lista('grau','Para qual grau vão passar?',[1,2,3,4].map(g=>[g,GRAUS[g]+' (paga quem é '+GRAUS[g-1]+')']),1):campo('titulo','O que está sendo cobrado?','','text','required maxlength="80" placeholder="Ex.: camiseta do coven"'))+
       campo('valor','Valor por pessoa (R$)','','text','required inputmode="decimal" placeholder="Ex.: 50,00"')+campo('vencimento','Vence em',somar(10),'date',`required min="${S.hoje}"`)+
       `<fieldset class="meses-pagos escolha"><legend>Quem vai pagar?</legend><input type="search" id="nc_busca" placeholder="Procurar membro" aria-label="Procurar membro"><div class="acoes" id="nc_todos"><button type="button" class="fino" data-t="1">Marcar todos</button><button type="button" class="fino" data-t="">Desmarcar</button></div><div id="nc_lista"></div></fieldset><p id="nc_total" role="status"></p>`+
       (cofresAtivos().length?listaCofres('cofreId','Quando pagarem, guardar onde?','','Dinheiro livre do caixa'):'')+campo('obs','Recado para quem vai pagar (opcional)','','text','maxlength="300"')+'<p class="fraco">Cada pessoa escolhida recebe um aviso. O valor pode ser mudado para cada uma.</p>',
       async f=>{const itens=marcados().map(([id,v])=>({id,valor:v}));if(!itens.length)throw new Error('Escolha pelo menos um membro.');itens.forEach(i=>lerValor(i.valor));
         await gs('novaCobranca',{tipo:grau?'grau':'avulsa',grau:grau?f.grau.value:'',titulo:grau?'':f.titulo.value,vencimento:f.vencimento.value,cofreId:f.cofreId?f.cofreId.value:'',obs:f.obs.value,itens},'Cobrança criada e membros avisados.');VISTA.cobr='abertas';fechar();desenhar()},'Criar cobrança');
     const f=$('#janela form'), sel={}, proprio={}, L=$('#nc_lista');
-    const podem=()=>grau?ms.filter(m=>+(m.grau||0)<+f.grau.value).sort((a,b)=>(+b.grau||0)-(+a.grau||0)||nomeAZ(a,b)):ms;
+    const ja=m=>S.cobrancas.some(x=>x.tipo==='grau'&&x.grau===f.grau.value&&x.membroId===m.id&&cobAberta(x)), podem=()=>grau?ms.filter(m=>+(m.grau||0)===f.grau.value-1&&!ja(m)):ms;      // cada grau é pago por quem está no anterior
     const marcados=()=>podem().filter(m=>sel[m.id]).map(m=>[m.id,proprio[m.id]??f.valor.value]);
     const total=()=>{let t=0,ok=true;const l=marcados();if(l.length)f.querySelector('.erro-caixa')?.remove();l.forEach(([,v])=>{try{t+=lerValor(v)}catch(e){ok=false}});$('#nc_total').innerHTML=l.length?`<b>${l.length} ${l.length===1?'pessoa':'pessoas'}</b>${ok?', total de <b>'+reaisTxt(t)+'</b>':''}`:'Ninguém escolhido ainda.'};
     const montar=()=>{const q=$('#nc_busca').value, l=podem().filter(m=>bate(q,m.nome));
-      L.innerHTML=l.map(m=>`<div class="nc-m"><label class="marcar"><input type="checkbox" data-m="${m.id}" ${sel[m.id]?'checked':''}><span>${esc(m.nome)}<br><small class="fraco">${GRAUS[m.grau||0]}</small></span></label><input type="text" inputmode="decimal" data-val="${m.id}" value="${esc(proprio[m.id]??f.valor.value)}" aria-label="Valor de ${esc(m.nome)}" ${sel[m.id]?'':'hidden'}></div>`).join('')||`<p class="fraco">${q?'Ninguém com esse nome.':'Ninguém está abaixo desse grau.'}</p>`;total()};
+      L.innerHTML=l.map(m=>`<div class="nc-m"><label class="marcar"><input type="checkbox" data-m="${m.id}" ${sel[m.id]?'checked':''}><span>${esc(m.nome)}<br><small class="fraco">${GRAUS[m.grau||0]}</small></span></label><input type="text" inputmode="decimal" data-val="${m.id}" value="${esc(proprio[m.id]??f.valor.value)}" aria-label="Valor de ${esc(m.nome)}" ${sel[m.id]?'':'hidden'}></div>`).join('')||`<p class="fraco">${q?'Ninguém com esse nome.':`Ninguém para cobrar: a taxa de ${GRAUS[f.grau.value]} é para quem está em ${GRAUS[f.grau.value-1]}${ms.some(m=>+(m.grau||0)===f.grau.value-1)?', e todos já têm essa taxa em aberto':''}.`}</p>`;total()};
     L.onchange=ev=>{const c=ev.target.dataset.m;if(!c)return;sel[c]=ev.target.checked;const v=L.querySelector(`[data-val="${c}"]`);v.hidden=!ev.target.checked;total()};
     L.oninput=ev=>{const c=ev.target.dataset.val;if(c){proprio[c]=ev.target.value;total()}};
     $('#nc_busca').oninput=montar;$('#nc_busca').onkeydown=ev=>{if(ev.key==='Enter')ev.preventDefault()};
@@ -2484,15 +2608,25 @@ Object.assign(A,{
   opcoesCob(b){const x=SS().cobrancas.find(x=>x.id===b.dataset.id), c=(x.pagoEm||+x.pago)&&[...SS().caixa].reverse().find(c=>c.cobrancaId===x.id&&!c.estornoDe&&!c.estornadoPor);
     janela(`${nomeS(x.membroId)}: ${x.titulo}`,`<p>${reaisTxt(x.valor)} <span class="${sitCob(x)[0]}">${sitCob(x)[1]}</span></p>${opcoes([cobAberta(x)&&[botaoFino('mudarCob',x.id,'Mudar valor ou vencimento'),'Só para esta pessoa. Ela é avisada.'],
       c&&[botaoFino('verLanc',c.id,'Ver o pagamento'),'Data, forma e comprovante.'],c&&[botaoFino('estornar',c.id,'Desfazer pagamento'),'Se foi marcado por engano.'],
-      cobAberta(x)&&!+x.pago&&[botaoFino('cancelarCob',x.id,'Cancelar esta cobrança'),'A pessoa deixa de dever e é avisada.'],[botaoFino('extrato',x.membroId,'Ver tudo deste membro'),'Mensalidades e outras cobranças.']])}`)},
+      cobAberta(x)&&!+x.pago&&[botaoFino('cancelarCob',x.id,'Cancelar esta cobrança'),'A pessoa deixa de dever e é avisada. A cobrança continua na lista, como cancelada.'],!x.pagoEm&&!+x.pago&&[botaoFino('excluirCob',x.id,'Excluir esta cobrança'),'Apaga de vez, só desta pessoa.'],[botaoFino('extrato',x.membroId,'Ver tudo deste membro'),'Mensalidades e outras cobranças.']])}`)},
   mudarCob(b){const x=SS().cobrancas.find(x=>x.id===b.dataset.id);janela(`Mudar ${x.titulo} de ${nomeS(x.membroId)}`,campo('valor','Valor (R$)',valorTxt(x.valor),'text','required inputmode="decimal"')+campo('vencimento','Vence em',x.vencimento,'date','required')+campo('justificativa','Por que está mudando?','','text','required minlength="5"'),async f=>{lerValor(f.valor.value);await gs('mudarCobranca',{id:x.id,...dadosDo(f)},'Cobrança alterada.');fechar()})},
   cancelarCob(b){const x=SS().cobrancas.find(x=>x.id===b.dataset.id);janela('Cancelar cobrança',`<p style="margin-top:10px"><b>${esc(x.titulo)}</b>, de ${esc(nomeS(x.membroId))}: ${reaisTxt(x.valor)}</p>`+campo('justificativa','Por que está cancelando?','','text','required minlength="5"'),async f=>{await gs('mudarCobranca',{id:x.id,cancelar:true,...dadosDo(f)},'Cobrança cancelada.');fechar()},'Cancelar cobrança')},
+  excluirCob(b){
+    const {id,lote}=b.dataset, l=SS().cobrancas.filter(x=>id?x.id===id:x.loteId===lote), x=l[0], pagas=l.filter(x=>x.pagoEm||+x.pago), av=l.filter(cobAberta).length;
+    if(pagas.length)return janela('Excluir cobrança',`<p style="margin-top:10px"><b>${esc(x.titulo)}</b></p><p class="falta">Já entrou dinheiro de ${esc(pagas.map(y=>nomeS(y.membroId)).join(', '))}.</p><p>Para o caixa continuar certo, desfaça esse pagamento antes de excluir. Em Opções, ao lado do nome, você desfaz o pagamento ou exclui só quem não pagou.</p>`);
+    janela('Excluir cobrança',`<p style="margin-top:10px"><b>${esc(x.titulo)}</b>${id?', de '+esc(nomeS(x.membroId)):`, de ${l.length} ${l.length===1?'membro':'membros'}`}</p><p class="fraco">Ela some da lista e da tela ${id||l.length===1?'da pessoa':'dos membros'}.${av?` ${av===1?'Quem devia é avisado':'Os '+av+' que deviam são avisados'} de que não precisa mais pagar.`:''} Não dá para desfazer.</p>`,async()=>{await gs('excluirCobranca',id?{id}:{loteId:lote},'Cobrança excluída.');fechar()},'Excluir cobrança')},
   avisarCob(b){confirmar(b,()=>gs('avisarCobranca',{loteId:b.dataset.id},'Aviso enviado.').catch(()=>{}))},
   cofre(b){const c=SS().cofres.find(x=>x.id===b.dataset.id)||{icone:'porco'};
     janela(c.id?'Editar cofrinho':'Novo cofrinho',campo('nome','Nome',c.nome,'text','required maxlength="40" placeholder="Ex.: Festas"')+`<fieldset class="cofre-ics"><legend>Desenho</legend>${Object.entries(ICONES_COFRE).map(([k,[n]])=>`<label title="${n}"><input type="radio" name="icone" value="${k}" ${c.icone===k?'checked':''} aria-label="${n}">${icoCofre(k)}</label>`).join('')}</fieldset>`+campo('meta','Meta (R$, opcional)',valorTxt(c.meta),'text','inputmode="decimal"')+campo('obs','Para que serve? (opcional)',c.obs,'text','maxlength="300"')+
-      (c.id?`<div class="acoes"><button type="button" data-a="encerrarCofre" data-id="${c.id}">Encerrar cofrinho</button></div><p class="fraco">Ao encerrar, o que houver nele volta para o dinheiro livre.</p>`:''),
+      '',
       async f=>{if(f.meta.value.trim())lerValor(f.meta.value);await gs('salvarCofre',{id:c.id,...dadosDo(f)},c.id?'Cofrinho alterado.':'Cofrinho criado.');fechar()})},
-  encerrarCofre(b){confirmar(b,()=>gs('encerrarCofre',{id:b.dataset.id},'Cofrinho encerrado.').then(fechar).catch(()=>{}))},
+  concluirCofre(b){const S=SS(), c=S.cofres.find(x=>x.id===b.dataset.id), tem=c.saldo>0;
+    janela('Concluir '+c.nome,(tem?`<p style="margin-top:10px">Saem do caixa do coven: <b>${reaisTxt(c.saldo)}</b></p><p class="fraco">Use quando o dinheiro já foi gasto com o objetivo do cofrinho. O valor vira uma despesa e deixa de contar no total do coven, que passa de ${reaisTxt(S.painel.saldo)} para ${reaisTxt(S.painel.saldo-c.saldo)}. Se gastou menos, retire a sobra antes.</p>`+
+      campoArquivo('c_comp','Comprovante do banco')+lista('categoria','Tipo de despesa',S.categorias.despesa.map(x=>[x,x]),S.categorias.despesa.includes(c.nome)?c.nome:'')+campo('data','Quando foi pago?',S.hoje,'date',`required max="${S.hoje}"`)+listaFormas()+campo('obs','Observação (opcional)','','text','maxlength="500"')
+      :'<p style="margin-top:10px">Esse cofrinho está vazio. Ele vai para a lista de concluídos e nada muda no caixa.</p>'),
+      async f=>{await gs('concluirCofre',{id:c.id,...dadosDo(f),comprovante:tem?await comprovanteDe():undefined},'Cofrinho concluído.');fechar()},'Concluir')},
+  excluirCofre(b){const c=SS().cofres.find(x=>x.id===b.dataset.id);
+    janela('Excluir '+c.nome,`<p style="margin-top:10px">${c.saldo>0?`Os <b>${reaisTxt(c.saldo)}</b> guardados nele voltam para o dinheiro livre. O total do coven não muda.`:'Ele está vazio. Nada muda no caixa.'}</p><p class="fraco">Não dá para desfazer. Os lançamentos já feitos continuam em Entradas e saídas.</p>`,async()=>{await gs('excluirCofre',{id:c.id},'Cofrinho excluído.');fechar()},'Excluir cofrinho')},
   moverCofre(b){const {de='',para=''}=b.dataset, u=cofresAtivos()[0].id;
     janela(para?'Guardar no cofrinho':de?'Retirar do cofrinho':'Mover dinheiro',listaCofres('de','De onde sai?',de)+listaCofres('para','Para onde vai?',para||(de?'':u))+campo('valor','Quanto? (R$)','','text','required inputmode="decimal" placeholder="Ex.: 100,00"')+campo('obs','Observação (opcional)','','text','maxlength="200"')+'<p class="fraco">Só muda onde o dinheiro está reservado. Para registrar um gasto, use "Paguei uma despesa" e escolha o cofrinho.</p>',
       async f=>{lerValor(f.valor.value);if(f.de.value===f.para.value)throw new Error('Escolha lugares diferentes.');await gs('moverCofre',dadosDo(f),'Dinheiro movido.');fechar()},'Mover')},
@@ -2510,7 +2644,7 @@ Object.assign(A,{
       vivo&&!c.fechado&&[botaoFino('editarLanc',c.id,'Corrigir'),'Para acertar descrição, data, tipo ou valor.'],
       vivo&&[botaoFino('estornar',c.id,'Desfazer'),'Para um lançamento que não deveria existir. Ele continua na lista, marcado como desfeito.'],
       c.comprovante&&[botaoFino('arquivarComprovante',c.id,'Enviar ao Escriba'),'Guarda uma cópia do recibo no arquivo do coven.']])}`)},
-  estornar(b){const c=SS().caixa.find(x=>x.id===b.dataset.id);janela('Desfazer lançamento',`<p>${esc(c.descricao)}: <b>${reaisTxt(c.valor)}</b></p>${c.mensalidadeId?'<p class="fraco">A mensalidade volta a ficar em aberto.</p>':c.cobrancaId?'<p class="fraco">A cobrança volta a ficar em aberto.</p>':''}${c.cofreId?'<p class="fraco">O valor também é acertado no cofrinho '+esc(nomeCofre(c.cofreId))+'.</p>':''}`+campo('justificativa','Por que está desfazendo?','','text','required minlength="5"')+'<p class="fraco">Nada é apagado. O app registra o contrário com a data de hoje, e o saldo se acerta sozinho.</p>',async f=>{await gs('estornar',{id:c.id,...dadosDo(f)},'Lançamento desfeito.');fechar()},'Desfazer')},
+  estornar(b){const c=SS().caixa.find(x=>x.id===b.dataset.id);janela('Desfazer lançamento',`<p>${esc(c.descricao)}: <b>${reaisTxt(c.valor)}</b></p>${(k=>k&&k.arquivado==='sim'&&c.tipo==='saida'?`<p class="fraco">O cofrinho ${esc(k.nome)} será reaberto com esse valor.</p>`:'')(SS().cofres.find(k=>k.id===c.cofreId))}${c.mensalidadeId?'<p class="fraco">A mensalidade volta a ficar em aberto.</p>':c.cobrancaId?'<p class="fraco">A cobrança volta a ficar em aberto.</p>':''}${c.cofreId?'<p class="fraco">O valor também é acertado no cofrinho '+esc(nomeCofre(c.cofreId))+'.</p>':''}`+campo('justificativa','Por que está desfazendo?','','text','required minlength="5"')+'<p class="fraco">Nada é apagado. O app registra o contrário com a data de hoje, e o saldo se acerta sozinho.</p>',async f=>{await gs('estornar',{id:c.id,...dadosDo(f)},'Lançamento desfeito.');fechar()},'Desfazer')},
   receber(b){
     const l=SS().membros.filter(m=>abertasDe(m.id).length).sort(nomeAZ);
     if(!l.length)return avisar('Ninguém tem mensalidade em aberto.');
