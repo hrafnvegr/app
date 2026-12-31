@@ -245,6 +245,7 @@ details summary{cursor:pointer;padding:6px 0}
 .kpi.alerta-k{border-color:var(--brasa)}.kpi.alerta-k b{color:var(--brasa)}
 .filtros{display:flex;flex-wrap:wrap;gap:0 10px;align-items:end}.filtros>div{flex:1 1 130px;min-width:0}.filtros>label{flex-basis:100%}.filtros>select{flex:1 1 130px;width:auto}
 .filtros>label+select{flex-basis:100%}
+.com-guardar{position:relative}.com-guardar>.item{padding-bottom:58px}.com-guardar>.guardar{position:absolute;left:0;bottom:12px}.busca-av{margin-top:12px}
 .lado-a-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px}
 .lanc{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}
 .lanc .v{text-align:right;white-space:nowrap}.lanc .v small{display:block;color:var(--prata);font-size:.8rem}
@@ -738,24 +739,24 @@ document.addEventListener('change',ev=>{
 const dadosDo=f=>Object.fromEntries(new FormData(f));
 const listaGraus=(nome,rotulo,valor,max=4)=>lista(nome,rotulo,GRAUS.slice(0,max+1).map((g,i)=>[i,g]),valor||0);
 
-/* ---- listas em páginas: nunca mais de 10 itens por vez ----
+/* ---- listas em páginas: 10 itens por vez, ou o que a tela pedir em `por` ----
    paginar(chave, itens, desenhaItem) devolve o bloco pronto, na tela ou numa janela.
    Listas que já chegam do servidor em páginas (o registro) usam só o pager(). */
 const POR_PAGINA=10, LISTAS={};
 let PAG={};
-function pager(chave,pag,total){
-  const ult=Math.ceil(total/POR_PAGINA);if(ult<2)return '';
+function pager(chave,pag,total,por=POR_PAGINA){
+  const ult=Math.ceil(total/por);if(ult<2)return '';
   const b=(v,t,rotulo,off)=>`<button type="button" data-a="pagina" data-k="${esc(chave)}" data-v="${v}" aria-label="${rotulo}" ${off?'disabled':''}>${t}</button>`;
   return `<div class="pager" role="navigation" aria-label="Páginas da lista"><div>${ult>3?b(1,'«','Primeira página',pag===1):''}${b(pag-1,'‹','Página anterior',pag===1)}</div>
-  <span><b>Página ${pag} de ${ult}</b>${(pag-1)*POR_PAGINA+1} a ${Math.min(total,pag*POR_PAGINA)} de ${total}</span><div>${b(pag+1,'›','Próxima página',pag===ult)}${ult>3?b(ult,'»','Última página',pag===ult):''}</div></div>`;
+  <span><b>Página ${pag} de ${ult}</b>${(pag-1)*por+1} a ${Math.min(total,pag*por)} de ${total}</span><div>${b(pag+1,'›','Próxima página',pag===ult)}${ult>3?b(ult,'»','Última página',pag===ult):''}</div></div>`;
 }
 function miolo(chave){
   const L=LISTAS[chave];if(!L.itens.length)return L.vazio;
-  const p=PAG[chave]=Math.min(Math.ceil(L.itens.length/POR_PAGINA),Math.max(1,PAG[chave]||1)), fatia=L.itens.slice((p-1)*POR_PAGINA,p*POR_PAGINA);
-  return L.antes+fatia.map(L.item).join('')+L.depois+pager(chave,p,L.itens.length);
+  const por=L.por, p=PAG[chave]=Math.min(Math.ceil(L.itens.length/por),Math.max(1,PAG[chave]||1)), fatia=L.itens.slice((p-1)*por,p*por);
+  return L.antes+fatia.map(L.item).join('')+L.depois+pager(chave,p,L.itens.length,por);
 }
-function paginar(chave,itens,item,{vazio='<p class="fraco">Nada por aqui.</p>',antes='',depois=''}={}){
-  LISTAS[chave]={itens,item,vazio,antes,depois};
+function paginar(chave,itens,item,{vazio='<p class="fraco">Nada por aqui.</p>',antes='',depois='',por=POR_PAGINA}={}){
+  LISTAS[chave]={itens,item,vazio,antes,depois,por};
   return `<div data-lista="${esc(chave)}">${miolo(chave)}</div>`;
 }
 const blocoLista=(raiz,chave)=>[...raiz.querySelectorAll('[data-lista]')].find(x=>x.dataset.lista===chave);
@@ -768,9 +769,9 @@ function atualizarListas(){
 }
 
 /* ---- abas e filtros: um só lugar guarda o que está escolhido em cada tela ---- */
-const VISTA={cal:'mes',lib:'capas',votos:'abertas',conta:'perfil',membros:'todos',soli:'tratar',painel:'pendencias',saca:'painel',escriba:'painel',mens:'mes',cobr:'abertas',sacaMais:'graficos',escMais:'relatorios',cand:'analise',pat:'todos'};
+const VISTA={cal:'mes',lib:'capas',votos:'abertas',conta:'perfil',membros:'todos',soli:'tratar',avisos:'atuais',painel:'pendencias',saca:'painel',escriba:'painel',mens:'mes',cobr:'abertas',sacaMais:'graficos',escMais:'relatorios',cand:'analise',pat:'todos'};
 const abas=(k,op)=>`<div class="abas" role="group">${op.map(([v,t])=>`<button aria-pressed="${VISTA[k]===v}" data-a="vista" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
-const FILTROS_VAZIOS=JSON.stringify({cobr:{busca:''},cand:{busca:''},pat:{busca:''},livros:{busca:'',lido:''},membros:{busca:'',grau:'',sit:'ativos'},niver:{mes:''},freq:{roda:'',busca:''},registro:{busca:''},publicacoes:{busca:'',tipo:''},
+const FILTROS_VAZIOS=JSON.stringify({cobr:{busca:''},cand:{busca:''},pat:{busca:''},livros:{busca:'',lido:'',titulo:'',autor:'',edicao:'',tag:'',grau:'',ordem:'titulo'},membros:{busca:'',grau:'',sit:'ativos'},niver:{mes:''},freq:{roda:'',busca:''},registro:{busca:''},publicacoes:{busca:'',tipo:''},
   caixa:{busca:'',mes:'',de:'',ate:'',tipo:''},mens:{mes:'',busca:''},fin:{membro:''},docs:{tipo:'',busca:'',situacao:'',categoria:'',numero:'',de:'',ate:''},corr:{busca:'',direcao:''},rel:{tipo:'atas',de:'',ate:''}});
 let FILTROS=JSON.parse(FILTROS_VAZIOS), tBusca;
 const filtro=(g,k,rotulo,tipo='search',extra='')=>campo(g+'_'+k,rotulo,FILTROS[g][k],tipo,`data-filtro="${g}.${k}" ${extra}`);
@@ -844,7 +845,7 @@ const botaoSol=()=>`<button type="button" class="ic sol" data-a="tema" aria-labe
 const botaoSino=()=>{const n=avisosNovos();return `<button type="button" class="ic sino" data-a="ir" data-v="avisos" title="Avisos" aria-label="Avisos${n?`, ${n} novo(s)`:''}" ${tela==='avisos'?'aria-current="page"':''}>${ico('sino')}${n?`<span class="conta-n" aria-hidden="true">${n>99?'99+':n}</span>`:''}</button>`};
 const eu=()=>P.eu, supremo=()=>eu().papel==='supremo', pode=p=>P.perms.includes(p);
 const gestor=()=>supremo()||(eu().papel==='master'&&!eu().suspensoEm);
-const nomeDe=m=>m.nomeMagico||m.nome;
+const nomeDe=m=>m.nomePrincipal||m.nomeMagico||m.nome;      // o nome que aparece no app inteiro
 const cargoGrau=m=>[m.cargo,GRAUS[m.grau||0]].filter(Boolean).join(', ');
 const achaM=id=>P.membros.find(m=>m.id===id)||{nome:'membro excluído'};
 const jpeg=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s||'');
@@ -946,11 +947,28 @@ const botaoLido=(id,item)=>`<button type="button" class="${lido(id)?'lido':''}" 
 const botaoLer=l=>l.tipo!=='arquivo'||l.status==='recusado'?'':`<button type="button" class="fino ler" data-a="abrir" data-id="${l.id}" aria-label="Modo leitura: ${esc(l.titulo)}">${ico('livro')}<b>Modo leitura</b></button>`;
 const livroCartao=l=>`<div class="livro-c"><button data-a="livro" data-id="${l.id}">${jpeg(l.capa)?`<img class="capa" src="${l.capa}" alt="">`:'<span class="capa"></span>'}<span>${esc(l.titulo)}</span>${l.status==='pendente'?'<small class="quando">Em análise</small>':l.status==='recusado'?'<small class="falta">Recusado</small>':marcaLido(l.id)}</button>${botaoLer(l)}</div>`;
 const listaLivros=(chave,l,vazio)=>paginar(chave,l,livroCartao,{antes:'<div class="estante">',depois:'</div>',vazio});
+const ORDEM_LIVROS=[['titulo','Título (A a Z)'],['titulo-','Título (Z a A)'],['autor','Autor (A a Z)'],['autor-','Autor (Z a A)'],['edicao','Edição'],['grau','Grau de liberação'],['novos','Mais novos na estante'],['antigos','Mais antigos na estante']];
+const naEstante=()=>P.livros.filter(l=>l.status!=='pendente'&&l.status!=='recusado');
+const tagsDe=l=>String(l.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+const AVANCADA=['titulo','autor','edicao','tag','grau','lido'];
+function buscaLivros(){
+  const f=FILTROS.livros, tags=new Map();naEstante().forEach(l=>tagsDe(l).forEach(t=>tags.has(norm(t))||tags.set(norm(t),t)));
+  return filtro('livros','busca','Pesquisar por título, autor ou tag')+`<div class="filtros"><div>${filtroLista('livros','ordem','Ordenar por',ORDEM_LIVROS)}</div></div>
+  <details class="mais busca-av" ${AVANCADA.some(k=>f[k])?'open':''}><summary>Pesquisa avançada</summary><p class="fraco">Preencha só o que quiser. O livro precisa combinar com tudo o que estiver preenchido.</p>
+    <div class="filtros"><div>${filtro('livros','titulo','Título')}</div><div>${filtro('livros','autor','Autor')}</div><div>${filtro('livros','edicao','Edição')}</div></div>
+    <div class="filtros"><div>${filtroLista('livros','tag','Tag',[['','Todas'],...[...tags].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,t])=>[esc(k),esc(t)])])}</div><div>${filtroLista('livros','grau','Liberado a partir de',[['','Qualquer grau'],...GRAUS.map((g,i)=>[i,g])])}</div><div>${filtroLista('livros','lido','Leitura',[['','Todos os livros'],['sim','Já li'],['nao','Ainda não li']])}</div></div>
+    <div class="acoes"><button type="button" data-a="limparLivros">Limpar pesquisa</button></div></details>`;
+}
 function estante(){
-  const q=FILTROS.livros.busca, l=P.livros.filter(l=>l.status!=='pendente'&&l.status!=='recusado'&&(!FILTROS.livros.lido||lido(l.id)===(FILTROS.livros.lido==='sim'))&&bate(q,l.titulo,l.tags,l.categoria,l.autor)).sort((a,b)=>a.titulo.localeCompare(b.titulo));
-  const vazio=`<p class="caixa">${FILTROS.livros.lido==='sim'?'Você ainda não marcou nenhum livro como lido.':FILTROS.livros.lido?'Nenhum livro por ler aqui.':q?'Nenhum livro com esse nome, autor ou tag.':'A estante ainda está vazia.'}</p>`;
-  return VISTA.lib==='capas'?listaLivros('estante',l,vazio):paginar('estante',l,x=>`<button data-a="livro" data-id="${x.id}">${ico('livro')}<span class="t1">${esc(x.titulo)} ${marcaLido(x.id)}</span><span class="t2">${esc(x.autor||'—')}</span><span class="t3">${esc(x.edicao||'—')}</span></button>`,
-    {vazio,antes:'<div class="arquivos"><div class="cab" aria-hidden="true"><span>Título</span><span>Autor</span><span>Edição</span></div>',depois:'</div>'});
+  const f=FILTROS.livros, az=(x,y)=>x.localeCompare(y,'pt',{sensitivity:'base',numeric:true}), [por,volta]=[f.ordem.replace('-',''),f.ordem.endsWith('-')?-1:1];
+  const palavras=norm(f.busca).split(/\s+/).filter(Boolean), l=naEstante().map((x,i)=>({x,i})).filter(({x})=>{const tudo=norm([x.titulo,x.tags,x.categoria,x.autor].join(' '));
+    return palavras.every(p=>tudo.includes(p))&&bate(f.titulo,x.titulo)&&bate(f.autor,x.autor)&&bate(f.edicao,x.edicao)&&(!f.tag||tagsDe(x).some(t=>norm(t)===f.tag))&&(f.grau===''||String(+x.grauMinimo||0)===f.grau)&&(!f.lido||lido(x.id)===(f.lido==='sim'))});
+  /* quem não tem autor ou edição fica no fim, nas duas direções */
+  l.sort(({x:a,i:m},{x:b,i:n})=>por==='novos'?n-m:por==='antigos'?m-n:por==='grau'?(+a.grauMinimo||0)-(+b.grauMinimo||0)||az(a.titulo,b.titulo):por==='titulo'?volta*az(a.titulo,b.titulo):(!a[por]-!b[por])||volta*az(a[por]||'',b[por]||'')||az(a.titulo,b.titulo));
+  const itens=l.map(o=>o.x), filtrou=f.busca.trim()||AVANCADA.some(k=>f[k]), conta=filtrou?`<p class="fraco">${itens.length} ${itens.length===1?'livro encontrado':'livros encontrados'}</p>`:'';
+  const vazio=`<p class="caixa">${filtrou?'Nenhum livro combina com essa pesquisa.':'A estante ainda está vazia.'}</p>`;
+  return VISTA.lib==='capas'?paginar('estante',itens,livroCartao,{antes:conta+'<div class="estante">',depois:'</div>',vazio,por:28}):paginar('estante',itens,x=>`<button data-a="livro" data-id="${x.id}">${ico('livro')}<span class="t1">${esc(x.titulo)} ${marcaLido(x.id)}</span><span class="t2">${esc(x.autor||'—')}</span><span class="t3">${esc(x.edicao||'—')}</span></button>`,
+    {vazio,por:28,antes:conta+'<div class="arquivos"><div class="cab" aria-hidden="true"><span>Título</span><span>Autor</span><span>Edição</span></div>',depois:'</div>'});
 }
 /* signo pelo dia e mês do aniversário, com o desenho e o elemento de cada um */
 const SIGNOS=[['01-21','Aquário','Ar'],['02-19','Peixes','Água'],['03-21','Áries','Fogo'],['04-21','Touro','Terra'],['05-21','Gêmeos','Ar'],['06-21','Câncer','Água'],['07-23','Leão','Fogo'],['08-23','Virgem','Terra'],['09-23','Libra','Ar'],['10-23','Escorpião','Água'],['11-22','Sagitário','Fogo'],['12-22','Capricórnio','Terra']];
@@ -973,7 +991,7 @@ const itemMembro=(m,linha,extra='')=>`<button class="item" data-a="ficha" data-i
 const comElemento=(m,extra='')=>`<span class="lado-m">${elemento(m)}${extra}</span>`;
 function listaMembros(){
   const f=FILTROS.membros, sit={ativos:m=>m.ativo==='sim',irregulares:m=>m.categoria==='Irregular',semid:m=>m.ativo==='sim'&&!m.num,afastados:m=>m.ativo==='sim'&&m.afastado==='sim',desligados:m=>m.ativo!=='sim',todos:()=>true}[f.sit];
-  return paginar('membros',P.membros.filter(m=>sit(m)&&(f.grau===''||String(m.grau||0)===f.grau)&&bate(f.busca,nomeDe(m),m.nome,m.cargo,m.num)).sort((a,b)=>(+a.num||999)-(+b.num||999)||a.nome.localeCompare(b.nome)),
+  return paginar('membros',P.membros.filter(m=>sit(m)&&(f.grau===''||String(m.grau||0)===f.grau)&&bate(f.busca,nomeDe(m),m.nome,m.nomeMagico,m.cargo,m.num)).sort((a,b)=>(+a.num||999)-(+b.num||999)||nomeDe(a).localeCompare(nomeDe(b))),
     m=>itemMembro(m,(m.num?'ID '+esc(m.num):'ID após o juramento')+', '+esc(cargoGrau(m)),comElemento(m,m.categoria&&m.categoria!=='Regular'?etiqueta(m.categoria):'')),{vazio:'<p class="caixa">Ninguém encontrado.</p>'});
 }
 /* Histórico de alterações, usado no Painel e nos dois portais; o servidor manda 10 por vez */
@@ -987,12 +1005,13 @@ const TIPOS_SOL={falta:'Justificar falta',pagamento:'Informar pagamento',datas:'
 const SIT_SOL={aberta:['quando','Em análise'],atendida:['ok','Atendido'],recusada:['falta','Não atendido']};
 const mudancasSol=s=>s.tipo==='afastamento'?`<p>Volta prevista: <b>${br(JSON.parse(s.dados||'{}').volta)}</b></p>`:s.tipo!=='datas'?'':Object.entries(JSON.parse(s.dados||'{}')).map(([k,[de,para]])=>`<p>${PASSOS.find(p=>p[0]===k)[1]}: <span class="fraco">${br(de)||'sem data'}</span> → <b>${br(para)||'sem data'}</b></p>`).join('');
 function cartaoSol(s){
-  const meu=s.membroId===eu().id, aberta=s.status==='aberta', tratar=VISTA.soli!=='minhas'&&s.trato;
+  const meu=s.membroId===eu().id, aberta=s.status==='aberta', tratar=VISTA.soli!=='minhas'&&s.trato&&!(VISTA.soli==='arq'&&meu&&!s.recebido);
   return `<article class="caixa"><h3>${TIPOS_SOL[s.tipo]}</h3><p class="fraco">${tratar?`<b>${esc(s.nome)}</b> | `:''}${s.refNome?esc(s.refNome)+' | ':''}${quando(s.quando)} | <span class="${SIT_SOL[s.status][0]}">${SIT_SOL[s.status][1]}</span></p>${mudancasSol(s)}${s.texto?`<p class="pre">${esc(s.texto)}</p>`:''}
-  ${s.resposta?`<div class="quadro"><p class="fraco">Resposta de ${esc(s.respondidoPor)}, ${br(s.respondidoEm)}</p><p class="pre">${esc(s.resposta)}</p></div>`:''}
-  <div class="acoes">${s.temArquivo?`<button data-a="verSol" data-id="${s.id}">${s.tipo==='pagamento'?'Ver comprovante':'Ver anexo'}</button>`:''}${aberta&&tratar?`<button class="forte" data-a="atenderSol" data-id="${s.id}">${s.tipo==='falta'?'Justificar a falta':s.tipo==='pagamento'?'Confirmar pagamento':s.tipo==='retorno'?'Confirmar a volta':s.tipo==='datas'||s.tipo==='afastamento'?'Autorizar':'Responder'}</button><button data-a="recusarSol" data-id="${s.id}">${s.tipo==='datas'||s.tipo==='afastamento'?'Não autorizar':'Não atender'}</button>`:''}${aberta&&meu&&!tratar?`<button data-a="cancelarSol" data-id="${s.id}">Cancelar pedido</button>`:''}</div></article>`;
+  ${tratar&&s.recebido?`<p>Entrou <b>${reaisTxt(s.recebido)}</b>${+s.falta?`, falta <b class="quando">${reaisTxt(s.falta)}</b>`:''}</p>`:''}${s.resposta?`<div class="quadro"><p class="fraco">Resposta de ${esc(s.respondidoPor)}, ${br(s.respondidoEm)}</p><p class="pre">${esc(s.resposta)}</p></div>`:''}
+  <div class="acoes">${s.temArquivo?`<button data-a="verSol" data-id="${s.id}">${s.tipo==='pagamento'?'Ver comprovante':'Ver anexo'}</button>`:''}${aberta&&tratar?`<button class="forte" data-a="atenderSol" data-id="${s.id}">${s.tipo==='falta'?'Justificar a falta':s.tipo==='pagamento'?'Confirmar pagamento':s.tipo==='retorno'?'Confirmar a volta':s.tipo==='datas'||s.tipo==='afastamento'?'Autorizar':'Responder'}</button><button data-a="recusarSol" data-id="${s.id}">${s.tipo==='datas'||s.tipo==='afastamento'?'Não autorizar':'Não atender'}</button>`:''}${aberta&&meu&&!tratar?`<button data-a="cancelarSol" data-id="${s.id}">Cancelar pedido</button>`:''}${tratar&&s.recebido?`<button data-a="corrigirRecebido" data-id="${s.id}">Corrigir valor recebido</button>`:''}${aberta?'':`<button data-a="arquivarSol" data-id="${s.id}" ${s.arquivada?'data-v="voltar"':''}>${s.arquivada?'Desarquivar':'Arquivar'}</button>`}${tratar?`<button data-a="excluirSol" data-id="${s.id}">Excluir</button>`:''}</div></article>`;
 }
 
+const guardarAvisos=(ids,volta)=>ja(()=>{const l=P.avisos.filter(a=>ids.includes(a.id)), a=l.map(x=>[x,x.arquivado,x.novo]);l.forEach(x=>{x.arquivado=volta?'':'sim';if(!volta)x.novo=false});return()=>a.forEach(([x,q,n])=>{x.arquivado=q;x.novo=n})},'arquivarAviso',{ids,voltar:volta},volta?'De volta aos avisos.':ids.length===1?'Aviso arquivado.':'Avisos arquivados.');
 /* ---- o que espera uma ação da administração ---- */
 const souTratador=()=>gestor()||P.acessoSaca||P.acessoEscriba;
 const paraTratar=()=>P.solicitacoes.filter(s=>s.trato&&s.status==='aberta');
@@ -1088,7 +1107,7 @@ frequencia(){
 },
 biblioteca(){
   const meus=P.livros.filter(l=>l.meu&&(l.status==='pendente'||l.status==='recusado'));
-  return `<h1>Biblioteca</h1>${filtro('livros','busca','Pesquisar por título, autor ou tag')}${filtroLista('livros','lido','Leitura',[['','Todos os livros'],['sim','Já li'],['nao','Ainda não li']],'data-cheio')}
+  return `<h1>Biblioteca</h1>${buscaLivros()}
   ${P.situacao?'':`<div class="acoes"><button class="forte" data-a="enviarLivro">${pode('biblioteca')?'Adicionar livro':'Indicar livro em PDF'}</button></div>`}${abas('lib',[['capas','Capas'],['lista','Lista']])}${P.situacao==='suspenso'?regularize():estante()}
   ${meus.length?`<h2>Meus envios</h2>${listaLivros('meuslivros',meus)}`:''}
   <div class="portais"><button data-a="ir" data-v="patrimonio" data-vista="pat:livro">${ico('arca')}<span><b>Livros físicos do coven</b><small>Veja quais existem e peça emprestado</small></span></button></div>`;
@@ -1106,10 +1125,11 @@ votacoes(){
   paginar('votos',l,cartaoVotacao,{vazio:`<p class="caixa">${VISTA.votos==='abertas'?'Nenhuma votação em andamento.':'Nenhuma votação encerrada.'}</p>`});
 },
 solicitacoes(){
-  const trata=souTratador(), tratar=trata&&VISTA.soli!=='minhas', l=P.solicitacoes.filter(s=>tratar?s.trato:s.membroId===eu().id);
-  return `<h1>Solicitações</h1>${trata?abas('soli',[['tratar','Para responder'],['minhas','Meus pedidos']]):''}
-  ${tratar?'':`<p class="fraco">Peça aqui o que depende da administração. A resposta aparece nesta tela.</p><div class="acoes">${['falta','pagamento',...(supremo()?[]:['datas',eu().afastado==='sim'?'retorno':'afastamento']),'cadastro','outro'].map(t=>`<button class="${t==='outro'?'forte':''}" data-a="solicitar" data-v="${t}">${TIPOS_SOL[t]}</button>`).join('')}</div>`}
-  ${paginar('soli',[...l].sort((a,b)=>(b.status==='aberta')-(a.status==='aberta')||b.quando.localeCompare(a.quando)),cartaoSol,{vazio:`<p class="caixa">${tratar?'Nenhum pedido para você responder.':'Você ainda não fez nenhum pedido.'}</p>`})}`;
+  const trata=souTratador(), arq=VISTA.soli==='arq', tratar=trata&&VISTA.soli==='tratar', l=P.solicitacoes.filter(s=>arq?s.arquivada:!s.arquivada&&(tratar?s.trato:s.membroId===eu().id));
+  if(!trata&&!arq)VISTA.soli='minhas';
+  return `<h1>Solicitações</h1>${abas('soli',[...(trata?[['tratar','Para responder']]:[]),['minhas','Meus pedidos'],['arq','Arquivadas']])}
+  ${tratar||arq?'':`<p class="fraco">Peça aqui o que depende da administração. A resposta aparece nesta tela.</p><div class="acoes">${['falta','pagamento',...(supremo()?[]:['datas',eu().afastado==='sim'?'retorno':'afastamento']),'cadastro','outro'].map(t=>`<button class="${t==='outro'?'forte':''}" data-a="solicitar" data-v="${t}">${TIPOS_SOL[t]}</button>`).join('')}</div>`}
+  ${paginar('soli',[...l].sort((a,b)=>(b.status==='aberta')-(a.status==='aberta')||b.quando.localeCompare(a.quando)),cartaoSol,{vazio:`<p class="caixa">${arq?'Nenhuma solicitação arquivada.':tratar?'Nenhum pedido para você responder.':'Nenhum pedido seu por aqui.'}</p>`})}`;
 },
 conta(){
   const m=eu(), v=VISTA.conta;
@@ -1125,8 +1145,8 @@ conta(){
     <div class="acoes"><button class="forte" data-a="meusDados">Atualizar meus dados</button><button data-a="solicitar" data-v="cadastro">Pedir correção de outro dado</button></div>`);
 },
 avisos(){
-  return `<h1>Avisos</h1><p class="ajuda">Tudo o que o app avisou a você nos últimos meses, mesmo que o celular não tenha tocado.</p><div class="acoes"><button data-a="comoAvisar">Como quero receber</button></div>`+
-  paginar('avisos',P.avisos,a=>{const c=`<div class="corpo ${a.novo||recemLidos.has(a.id)?'aviso-novo':''}"><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p><p class="fraco">${quando(a.quando)}</p></div>`;if(a.ref)return `<div class="item"><div>${c}<div class="acoes"><button class="forte" data-a="verSol" data-id="${esc(a.ref)}">Ver comprovante</button>${TELAS[a.tela]?`<button data-a="ir" data-v="${a.tela}">${a.tela==='solicitacoes'?'Conferir pagamento':'Abrir Mensalidade'}</button>`:''}</div></div></div>`;return a.tela&&a.tela!=='inicio'&&TELAS[a.tela]?`<button class="item" data-a="ir" data-v="${a.tela}">${c}</button>`:`<div class="item">${c}</div>`},{vazio:'<p class="caixa">Nenhum aviso ainda.</p>'});
+  return `<h1>Avisos</h1><p class="ajuda">Tudo o que o app avisou a você nos últimos meses, mesmo que o celular não tenha tocado.</p><div class="acoes"><button data-a="comoAvisar">Como quero receber</button>${VISTA.avisos!=='arq'&&P.avisos.some(a=>!a.arquivado)?'<button data-a="arquivarAvisos">Arquivar todos</button>':''}</div>${abas('avisos',[['atuais','Avisos'],['arq','Arquivados']])}`+
+  paginar('avisos',P.avisos.filter(a=>!!a.arquivado===(VISTA.avisos==='arq')),a=>{const bt=`<button type="button" class="fino guardar" data-a="arquivarAviso" data-id="${a.id}" ${a.arquivado?'data-v="voltar"':''}>${a.arquivado?'Desarquivar':'Arquivar'}</button>`, c=`<div class="corpo ${a.novo||recemLidos.has(a.id)?'aviso-novo':''}"><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p><p class="fraco">${quando(a.quando)}</p></div>`;if(a.ref)return `<div class="item"><div>${c}<div class="acoes"><button class="forte" data-a="verSol" data-id="${esc(a.ref)}">Ver comprovante</button>${TELAS[a.tela]?`<button data-a="ir" data-v="${a.tela}">${a.tela==='solicitacoes'?'Conferir pagamento':'Abrir Mensalidade'}</button>`:''}${bt}</div></div></div>`;return `<div class="com-guardar">${a.tela&&a.tela!=='inicio'&&TELAS[a.tela]?`<button class="item" data-a="ir" data-v="${a.tela}">${c}</button>`:`<div class="item">${c}</div>`}${bt}</div>`},{vazio:`<p class="caixa">${VISTA.avisos==='arq'?'Nenhum aviso arquivado.':'Nenhum aviso por aqui.'}</p>`});
 },
 painel(){
   if(!temPainel())return TELAS.inicio();
@@ -1450,14 +1470,14 @@ const A={
       supremo()?`<button data-a="restaurar" data-id="${m.id}">Redefinir senha e acesso</button>`:'',
       supremo()&&m.papel!=='supremo'?`<button data-a="excluirMembro" data-id="${m.id}">Excluir membro</button>`:''].join('');
     janela(nomeDe(m),`<div class="centro-t" style="margin-top:12px">${avatar(m,'grande')}<p>${m.num?'<b>ID '+esc(m.num)+'</b>':'ID gerado após o juramento confirmado'}</p><p class="fraco">${esc(cargoGrau(m))}</p>${m.categoria?etiqueta(m.categoria)+(m.motivos&&m.motivos.length?` <span class="fraco">${esc(porque(m))}</span>`:''):''}${m.isento==='sim'?'<p class="ok">Isento de mensalidade</p>':''}</div>
-      <p>Nome: ${esc(m.nome)}</p><p>Aniversário: ${m.aniversario?m.aniversario.split('-').reverse().join('/'):'não informado'}</p>${signoDe(m)?`<p>Signo e elemento: ${elemento(m,true)}</p>`:''}${outro&&m.telefone?`<p>Telefone: <a href="tel:${esc(m.telefone.replace(/[^\d+]/g,''))}">${esc(m.telefone)}</a></p>`:''}${outro&&m.email?`<p>E-mail: <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></p>`:''}${m.afastado==='sim'&&m.voltaPrevista?`<p>Volta prevista: ${br(m.voltaPrevista)}</p>`:''}${m.emergNome||m.emergTel?`<p>Emergência: ${esc(m.emergNome||'')} ${m.emergTel?`<a href="tel:${esc(m.emergTel.replace(/[^\d+]/g,''))}">${esc(m.emergTel)}</a>`:''}</p>`:''}${m.alergias?`<p class="falta">Alergias e restrições: ${esc(m.alergias)}</p>`:''}${m.saude?`<p>Cuidados de saúde: ${esc(m.saude)}</p>`:''}<h3 style="margin-top:14px">Caminho</h3>${trilha(m)}${m.selos.length?`<div class="selos">${m.selos.map(selo).join('')}</div>`:''}
+      ${!outro||pode('membros')?`<p>Nome civil: ${esc(m.nome)}</p>${m.nomeMagico?`<p>Nome mágico: ${esc(m.nomeMagico)}</p>`:''}`:''}<p>Aniversário: ${m.aniversario?m.aniversario.split('-').reverse().join('/'):'não informado'}</p>${signoDe(m)?`<p>Signo e elemento: ${elemento(m,true)}</p>`:''}${outro&&m.telefone?`<p>Telefone: <a href="tel:${esc(m.telefone.replace(/[^\d+]/g,''))}">${esc(m.telefone)}</a></p>`:''}${outro&&m.email?`<p>E-mail: <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></p>`:''}${m.afastado==='sim'&&m.voltaPrevista?`<p>Volta prevista: ${br(m.voltaPrevista)}</p>`:''}${m.emergNome||m.emergTel?`<p>Emergência: ${esc(m.emergNome||'')} ${m.emergTel?`<a href="tel:${esc(m.emergTel.replace(/[^\d+]/g,''))}">${esc(m.emergTel)}</a>`:''}</p>`:''}${m.alergias?`<p class="falta">Alergias e restrições: ${esc(m.alergias)}</p>`:''}${m.saude?`<p>Cuidados de saúde: ${esc(m.saude)}</p>`:''}<h3 style="margin-top:14px">Caminho</h3>${trilha(m)}${m.selos.length?`<div class="selos">${m.selos.map(selo).join('')}</div>`:''}
       ${f?`<p>Frequência na roda: ${pct(f)}</p>`:''}${men&&(m.papel!=='supremo'||supremo())&&men.length?`<h3 style="margin-top:14px">Mensalidades a pagar</h3>${paginar('fichamens',men,x=>`<div class="linha-acao"><span>${esc(x.mes.split('-').reverse().join('/'))}${x.isenta==='sim'?' (isenta)':''}</span><button type="button" data-a="isentarMes" data-id="${x.id}">${x.isenta==='sim'?'Voltar a cobrar':'Isentar'}</button></div>`)}`:''}
       ${m.suspensoEm&&gestor()?`<p class="falta">Suspenso em ${br(m.suspensoEm)}: ${esc(m.suspensoMotivo)}</p>`:''}<div class="acoes">${acoes}</div>${supremo()&&m.papel!=='supremo'?`<h3 style="margin-top:18px">Poderes</h3>${Object.entries(NOMES_PERM).map(([k,n])=>{const on=String(m.perms).split(',').includes(k);return `<div class="chave"><span>${n}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${n}" data-a="permissao" data-id="${m.id}" data-v="${k}"><i></i></button></div>`}).join('')}`:''}`);
   },
   membro(b){
     const m=P.membros.find(x=>x.id===b.dataset.id)||{papel:'membro',ativo:'sim'}, s=supremo();
     janela(m.id?'Editar cadastro':'Cadastrar membro',(m.num?`<p style="margin-top:10px">ID <b>${esc(m.num)}</b> <button type="button" class="texto" data-a="corrigirId" data-id="${m.id}">Corrigir ID</button></p>`:'')+
-      campo('nome','Nome',m.nome,'text','required')+campo('nomeMagico','Nome mágico',m.nomeMagico)+campo('usuario','Nome de usuário',m.usuario,'text','autocapitalize="none" required')+
+      campo('nomePrincipal','Nome principal',m.id?nomeDe(m):'','text','required maxlength="60"')+'<p class="fraco">É o que aparece no app para todos.</p>'+campo('nome','Nome civil',m.nome,'text','required')+'<p class="fraco">Nome completo do registro civil. Só aparece na ficha, para quem cuida dos cadastros.</p>'+campo('nomeMagico','Nome mágico (opcional)',m.nomeMagico,'text','maxlength="160"')+'<p class="fraco">Nome completo de iniciação.</p>'+campo('usuario','Nome de usuário',m.usuario,'text','autocapitalize="none" required')+
       campo('email','E-mail',m.email,'email')+campo('telefone','Telefone',m.telefone,'tel')+campo('nascimento','Nascimento',m.nascimento,'date')+
       (m.papel==='supremo'?'':lista('afastado','Afastado do coven?',[['','Não'],['sim','Sim']],m.afastado)+campo('voltaPrevista','Se afastado, volta prevista (opcional)',m.voltaPrevista,'date'))+
       `<details class="mais"><summary>Emergência e saúde</summary>${camposCuidado(m)}</details>`+
@@ -1505,6 +1525,7 @@ const A={
       ${l.status==='pendente'||l.status==='recusado'?'':botaoLido(l.id,'')}${cura?`<button type="button" data-a="editarLivro" data-id="${l.id}">Editar livro</button><button type="button" data-a="excluirLivro" data-id="${l.id}">Excluir</button>`:''}</div>
       ${cura&&l.status==='pendente'?listaGraus('grauMinimo','Liberar a partir de',0)+`<div class="acoes"><button type="button" class="forte" data-a="aprovar" data-id="${l.id}">Aprovar</button><button type="button" data-a="recusarLivro" data-id="${l.id}">Recusar</button></div>`:''}`);
   },
+  limparLivros(){FILTROS.livros=JSON.parse(FILTROS_VAZIOS).livros;PAG={};desenhar()},
   aprovar(b){agir('avaliarLivro',{id:b.dataset.id,aprovar:true,grauMinimo:$('#c_grauMinimo').value},'Livro aprovado.').then(fechar)},
   recusarLivro(b){confirmar(b,async()=>{await agir('avaliarLivro',{id:b.dataset.id},'Envio recusado.');fechar()})},
   excluirLivro(b){confirmar(b,async()=>{await agir('excluirLivro',{id:b.dataset.id},'Material excluído.');fechar()})},
@@ -1551,7 +1572,7 @@ document.addEventListener('input',ev=>{const n=ev.target.name||'';if(!CH||!ev.ta
 /* ---- ações da conta, dos pedidos e das listas ---- */
 const camposCuidado=m=>'<p class="fraco">Preencher é opcional. Só o Alto Sacerdote e quem cuida do cadastro leem.</p>'+campo('emergNome','Em uma emergência, avisar quem?',m.emergNome,'text','maxlength="120"')+campo('emergTel','Telefone dessa pessoa',m.emergTel,'tel','maxlength="40"')+campo('alergias','Alergias e restrições alimentares',m.alergias,'area','maxlength="1000"')+campo('saude','Remédios ou cuidados de saúde importantes',m.saude,'area','maxlength="1000"');
 const fichaPropria=()=>{const m=eu();return [...fichaBasica(m),['Contato de emergência',[m.emergNome,m.emergTel].filter(Boolean).join(', ')],['Alergias e restrições',m.alergias],['Cuidados de saúde',m.saude]]};
-const fichaBasica=m=>{return [['ID',m.num||'gerado após o juramento confirmado'],['Nome',m.nome],['Nome mágico',m.nomeMagico],['Usuário',m.usuario],['E-mail',m.email],['Telefone',m.telefone],['Nascimento',br(m.nascimento)],['Signo e elemento',(x=>x?x[1]+', '+x[2]:'')(signoDe(m))],['No coven desde',br(m.ingresso)]]};
+const fichaBasica=m=>{return [['ID',m.num||'gerado após o juramento confirmado'],['Nome principal',nomeDe(m)],['Nome civil',m.nome],['Nome mágico',m.nomeMagico],['Usuário',m.usuario],['E-mail',m.email],['Telefone',m.telefone],['Nascimento',br(m.nascimento)],['Signo e elemento',(x=>x?x[1]+', '+x[2]:'')(signoDe(m))],['No coven desde',br(m.ingresso)]]};
 Object.assign(A,{
   pagina(b){
     const k=b.dataset.k;PAG[k]=+b.dataset.v;
@@ -1604,10 +1625,18 @@ Object.assign(A,{
   cancelarSol(b){confirmar(b,()=>agir('cancelarSolicitacao',{id:b.dataset.id},'Pedido cancelado.'))},
   atenderSol(b){
     const s=P.solicitacoes.find(x=>x.id===b.dataset.id), pg=s.tipo==='pagamento', datas=s.tipo==='datas', sai=s.tipo==='afastamento', volta=s.tipo==='retorno', livre=pg||datas||sai||volta||s.tipo==='falta';
-    janela(TIPOS_SOL[s.tipo]+': '+s.nome,(s.refNome?`<p style="margin-top:10px"><b>${esc(s.refNome)}</b></p>`:'')+mudancasSol(s)+(s.texto?`<p class="pre">${esc(s.texto)}</p>`:'')+(sai?campo('volta','Volta prevista',JSON.parse(s.dados||'{}').volta,'date','required'):'')+(pg?campo('valor','Quanto entrou? (R$)',s.falta?String(s.falta).replace('.',','):'','text','inputmode="decimal" required')+campo('data','Data do pagamento',P.hoje,'date',`required max="${P.hoje}"`)+lista('forma','Forma',P.formas.map(x=>[x,x]),'Pix')+'<p class="fraco">Entra no livro-caixa, com o comprovante enviado pelo membro.</p>':'')+
+    janela(TIPOS_SOL[s.tipo]+': '+s.nome,(s.refNome?`<p style="margin-top:10px"><b>${esc(s.refNome)}</b></p>`:'')+mudancasSol(s)+(s.texto?`<p class="pre">${esc(s.texto)}</p>`:'')+(sai?campo('volta','Volta prevista',JSON.parse(s.dados||'{}').volta,'date','required'):'')+(pg?campo('valor','Quanto entrou de verdade? (R$)',s.falta?String(s.falta).replace('.',','):'','text','inputmode="decimal" required')+'<p class="fraco">Se entrou menos, corrija o valor aqui. O que faltar continua pendente para o membro.</p>'+campo('data','Data do pagamento',P.hoje,'date',`required max="${P.hoje}"`)+lista('forma','Forma',P.formas.map(x=>[x,x]),'Pix')+'<p class="fraco">Entra no livro-caixa, com o comprovante enviado pelo membro.</p>':'')+
       (s.tipo==='exclusao'?'<p class="falta">Responder não exclui o cadastro. A exclusão é feita na ficha do membro.</p>':'')+campo('resposta',livre?'Resposta (opcional)':'Resposta','','area',livre?'':'required'),
       async f=>{await agir('responderSolicitacao',{id:s.id,aprovar:true,...dadosDo(f)},'Pedido atendido.');fechar()},pg?'Confirmar pagamento':volta?'Confirmar a volta':datas||sai?'Autorizar':s.tipo==='falta'?'Justificar a falta':'Responder');
   },
+  arquivarSol(b){const {id,v}=b.dataset;ja(()=>{const s=P.solicitacoes.find(x=>x.id===id);if(!s)return()=>{};const a=s.arquivada;s.arquivada=v?'':'sim';return()=>{s.arquivada=a}},'arquivarSolicitacao',{ids:[id],voltar:!!v},v?'De volta à lista.':'Solicitação arquivada.')},
+  excluirSol(b){const s=P.solicitacoes.find(x=>x.id===b.dataset.id);
+    janela('Excluir solicitação',`<p style="margin-top:10px"><b>${TIPOS_SOL[s.tipo]}</b>, de ${esc(s.nome)}${s.refNome?'<br>'+esc(s.refNome):''}</p><p class="falta">Ela some para você, para os outros responsáveis e para o membro. Não dá para desfazer.</p>${s.status==='aberta'?'<p>Ela ainda não foi respondida. O membro recebe um aviso de que o pedido foi excluído.</p>':s.recebido?'<p class="fraco">O pagamento continua valendo, e o comprovante fica em Entradas e saídas.</p>':''}`,async()=>{await agir('excluirSolicitacao',{id:s.id},'Solicitação excluída.');fechar()},'Excluir')},
+  corrigirRecebido(b){const s=P.solicitacoes.find(x=>x.id===b.dataset.id), maximo=+s.recebido+(+s.falta||0);
+    janela('Corrigir valor recebido',`<p style="margin-top:10px"><b>${esc(s.nome)}</b><br>${esc(s.refNome)}</p><p>Está lançado: <b>${reaisTxt(s.recebido)}</b></p>`+campo('valor','Quanto entrou de verdade? (R$)','','text','inputmode="decimal" required')+`<p class="fraco">No máximo ${reaisTxt(maximo)}. O que faltar volta a ficar pendente, e o membro é avisado. Se não entrou nada, desfaça o lançamento em Entradas e saídas, no Portal do Mestre da Saca.</p>`+campo('motivo','Motivo da correção','','text','required minlength="5" maxlength="200"'),
+      async f=>{await agir('corrigirRecebido',{id:s.id,...dadosDo(f)},'Valor corrigido.');P_VELHO=true;VELHOS.add('saca');fechar()},'Corrigir')},
+  arquivarAviso(b){const {id,v}=b.dataset;guardarAvisos([id],!!v)},
+  arquivarAvisos(b){confirmar(b,()=>guardarAvisos(P.avisos.filter(a=>!a.arquivado).map(a=>a.id),false))},
   recusarSol(b){const id=b.dataset.id;janela('Não atender ao pedido',campo('resposta','Explique ao membro','','area','required minlength="5"'),async f=>{await agir('responderSolicitacao',{id,...dadosDo(f)},'Resposta enviada.');fechar()},'Enviar resposta')}
 });
 
@@ -2516,7 +2545,7 @@ cofres(S){
   <div class="acoes"><button class="forte" data-a="cofre">Novo cofrinho</button>${l.length?'<button data-a="moverCofre">Mover dinheiro</button>':''}</div>
   <div class="cofres">${l.map(c=>{const pc=+c.meta?Math.min(100,Math.floor(100*c.saldo/c.meta)):0;
     return `<article class="caixa cofre"><div class="cofre-t">${icoCofre(c.icone)}<div class="corpo"><h3>${esc(c.nome)}</h3><b class="cofre-v">${reaisTxt(c.saldo)}</b></div></div>${c.obs?`<p class="fraco">${esc(c.obs)}</p>`:''}${+c.meta?`<span class="medidor largo"><i class="verde" style="width:${pc}%"></i></span><p class="fraco">${c.saldo>=+c.meta?'Meta de '+reaisTxt(c.meta)+' alcançada':pc+'% da meta de '+reaisTxt(c.meta)+'. Faltam '+reaisTxt(c.meta-c.saldo)}.</p>`:''}
-    <div class="acoes"><button type="button" class="fino forte" data-a="moverCofre" data-para="${c.id}">Guardar</button>${c.saldo>0?`<button type="button" class="fino" data-a="moverCofre" data-de="${c.id}">Retirar</button>`:''}${botaoFino('verCofre',c.id,'Ver movimentos')}${botaoFino('cofre',c.id,'Editar')}${botaoFino('concluirCofre',c.id,'Concluir')}${botaoFino('excluirCofre',c.id,'Excluir')}</div></article>`}).join('')||'<p class="caixa">Nenhum cofrinho ainda. Exemplos: Festas, Velas e ervas, Reserva, Sede do coven.</p>'}</div>${(f=>f.length?`<h2>Concluídos</h2>${paginar('sc_cofim',f,c=>`<div class="linha-acao"><span><b>${esc(c.nome)}</b>${c.fimEm?`<br><span class="fraco">Em ${br(c.fimEm)}</span>`:''}</span><span class="botoes">${botaoFino('verCofre',c.id,'Ver movimentos')}${(l=>l?botaoFino('verLanc',l.id,'Ver a baixa'):'')([...S.caixa].reverse().find(x=>x.cofreId===c.id&&x.tipo==='saida'&&!x.estornoDe&&!x.estornadoPor&&c.fimEm&&x.quando.slice(0,10)>=c.fimEm))}</span></div>`)}`:'')([...S.cofres].reverse().filter(c=>c.arquivado==='sim'))}`;
+    <div class="acoes"><button type="button" class="fino forte" data-a="moverCofre" data-para="${c.id}">Guardar</button>${c.saldo>0?`<button type="button" class="fino" data-a="moverCofre" data-de="${c.id}">Retirar</button>`:''}${botaoFino('verCofre',c.id,'Ver movimentos')}${botaoFino('cofre',c.id,'Editar')}${botaoFino('concluirCofre',c.id,'Concluir')}${botaoFino('excluirCofre',c.id,'Excluir')}</div></article>`}).join('')||'<p class="caixa">Nenhum cofrinho ainda. Exemplos: Festas, Velas e ervas, Reserva, Sede do coven.</p>'}</div>${((lin,todos)=>{const f=todos.filter(c=>c.arquivado==='sim'), g=todos.filter(c=>c.arquivado==='guardado');return (f.length?`<h2>Concluídos</h2>${paginar('sc_cofim',f,lin)}`:'')+(g.length?`<details class="mais"><summary>Concluídos arquivados (${g.length})</summary>${paginar('sc_cofarq',g,lin)}</details>`:'')})(c=>`<div class="linha-acao"><span><b>${esc(c.nome)}</b>${c.fimEm?`<br><span class="fraco">Em ${br(c.fimEm)}</span>`:''}</span><span class="botoes">${botaoFino('verCofre',c.id,'Ver movimentos')}${(l=>l?botaoFino('verLanc',l.id,'Ver a baixa'):'')([...S.caixa].reverse().find(x=>x.cofreId===c.id&&x.tipo==='saida'&&!x.estornoDe&&!x.estornadoPor&&c.fimEm&&x.quando.slice(0,10)>=c.fimEm))}${`<button type="button" class="fino" data-a="guardarCofre" data-id="${c.id}" ${c.arquivado==='guardado'?'data-v="voltar"':''}>${c.arquivado==='guardado'?'Desarquivar':'Arquivar'}</button>`}${botaoFino('excluirCofre',c.id,'Excluir')}</span></div>`,[...S.cofres].reverse())}`;
 },
 contas(S){
   const atual=S.hoje.slice(0,7), meses=[...S.painel.meses].reverse().filter(m=>m.receitas||m.despesas);
@@ -2631,8 +2660,9 @@ Object.assign(A,{
       campoArquivo('c_comp','Comprovante do banco')+lista('categoria','Tipo de despesa',S.categorias.despesa.map(x=>[x,x]),S.categorias.despesa.includes(c.nome)?c.nome:'')+campo('data','Quando foi pago?',S.hoje,'date',`required max="${S.hoje}"`)+listaFormas()+campo('obs','Observação (opcional)','','text','maxlength="500"')
       :'<p style="margin-top:10px">Esse cofrinho está vazio. Ele vai para a lista de concluídos e nada muda no caixa.</p>'),
       async f=>{await gs('concluirCofre',{id:c.id,...dadosDo(f),comprovante:tem?await comprovanteDe():undefined},'Cofrinho concluído.');fechar()},'Concluir')},
+  guardarCofre(b){const v=!!b.dataset.v;return gs('guardarCofre',{id:b.dataset.id,voltar:v},v?'De volta aos concluídos.':'Cofrinho arquivado.').catch(()=>{})},
   excluirCofre(b){const c=SS().cofres.find(x=>x.id===b.dataset.id);
-    janela('Excluir '+c.nome,`<p style="margin-top:10px">${c.saldo>0?`Os <b>${reaisTxt(c.saldo)}</b> guardados nele voltam para o dinheiro livre. O total do coven não muda.`:'Ele está vazio. Nada muda no caixa.'}</p><p class="fraco">Não dá para desfazer. Os lançamentos já feitos continuam em Entradas e saídas.</p>`,async()=>{await gs('excluirCofre',{id:c.id},'Cofrinho excluído.');fechar()},'Excluir cofrinho')},
+    janela('Excluir '+c.nome,`<p style="margin-top:10px">${c.arquivado?'Ele já foi concluído e só sai da lista. A despesa e o comprovante continuam em Entradas e saídas, e o total do coven não muda.':c.saldo>0?`Os <b>${reaisTxt(c.saldo)}</b> guardados nele voltam para o dinheiro livre. O total do coven não muda.`:'Ele está vazio. Nada muda no caixa.'}</p><p class="fraco">Não dá para desfazer. Os lançamentos já feitos continuam em Entradas e saídas.</p>`,async()=>{await gs('excluirCofre',{id:c.id},'Cofrinho excluído.');fechar()},'Excluir cofrinho')},
   moverCofre(b){const {de='',para=''}=b.dataset, u=cofresAtivos()[0].id;
     janela(para?'Guardar no cofrinho':de?'Retirar do cofrinho':'Mover dinheiro',listaCofres('de','De onde sai?',de)+listaCofres('para','Para onde vai?',para||(de?'':u))+campo('valor','Quanto? (R$)','','text','required inputmode="decimal" placeholder="Ex.: 100,00"')+campo('obs','Observação (opcional)','','text','maxlength="200"')+'<p class="fraco">Só muda onde o dinheiro está reservado. Para registrar um gasto, use "Paguei uma despesa" e escolha o cofrinho.</p>',
       async f=>{lerValor(f.valor.value);if(f.de.value===f.para.value)throw new Error('Escolha lugares diferentes.');await gs('moverCofre',dadosDo(f),'Dinheiro movido.');fechar()},'Mover')},
@@ -2650,7 +2680,7 @@ Object.assign(A,{
       vivo&&!c.fechado&&[botaoFino('editarLanc',c.id,'Corrigir'),'Para acertar descrição, data, tipo ou valor.'],
       vivo&&[botaoFino('estornar',c.id,'Desfazer'),'Para um lançamento que não deveria existir. Ele continua na lista, marcado como desfeito.'],
       c.comprovante&&[botaoFino('arquivarComprovante',c.id,'Enviar ao Escriba'),'Guarda uma cópia do recibo no arquivo do coven.']])}`)},
-  estornar(b){const c=SS().caixa.find(x=>x.id===b.dataset.id);janela('Desfazer lançamento',`<p>${esc(c.descricao)}: <b>${reaisTxt(c.valor)}</b></p>${(k=>k&&k.arquivado==='sim'&&c.tipo==='saida'?`<p class="fraco">O cofrinho ${esc(k.nome)} será reaberto com esse valor.</p>`:'')(SS().cofres.find(k=>k.id===c.cofreId))}${c.mensalidadeId?'<p class="fraco">A mensalidade volta a ficar em aberto.</p>':c.cobrancaId?'<p class="fraco">A cobrança volta a ficar em aberto.</p>':''}${c.cofreId?'<p class="fraco">O valor também é acertado no cofrinho '+esc(nomeCofre(c.cofreId))+'.</p>':''}`+campo('justificativa','Por que está desfazendo?','','text','required minlength="5"')+'<p class="fraco">Nada é apagado. O app registra o contrário com a data de hoje, e o saldo se acerta sozinho.</p>',async f=>{await gs('estornar',{id:c.id,...dadosDo(f)},'Lançamento desfeito.');fechar()},'Desfazer')},
+  estornar(b){const c=SS().caixa.find(x=>x.id===b.dataset.id);janela('Desfazer lançamento',`<p>${esc(c.descricao)}: <b>${reaisTxt(c.valor)}</b></p>${(k=>k&&['sim','guardado'].includes(k.arquivado)&&c.tipo==='saida'?`<p class="fraco">O cofrinho ${esc(k.nome)} será reaberto com esse valor.</p>`:'')(SS().cofres.find(k=>k.id===c.cofreId))}${c.mensalidadeId?'<p class="fraco">A mensalidade volta a ficar em aberto.</p>':c.cobrancaId?'<p class="fraco">A cobrança volta a ficar em aberto.</p>':''}${c.cofreId?'<p class="fraco">O valor também é acertado no cofrinho '+esc(nomeCofre(c.cofreId))+'.</p>':''}`+campo('justificativa','Por que está desfazendo?','','text','required minlength="5"')+'<p class="fraco">Nada é apagado. O app registra o contrário com a data de hoje, e o saldo se acerta sozinho.</p>',async f=>{await gs('estornar',{id:c.id,...dadosDo(f)},'Lançamento desfeito.');fechar()},'Desfazer')},
   receber(b){
     const l=SS().membros.filter(m=>abertasDe(m.id).length).sort(nomeAZ);
     if(!l.length)return avisar('Ninguém tem mensalidade em aberto.');
