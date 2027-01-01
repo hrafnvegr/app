@@ -245,6 +245,7 @@ details summary{cursor:pointer;padding:6px 0}
 .kpi.alerta-k{border-color:var(--brasa)}.kpi.alerta-k b{color:var(--brasa)}
 .filtros{display:flex;flex-wrap:wrap;gap:0 10px;align-items:end}.filtros>div{flex:1 1 130px;min-width:0}.filtros>label{flex-basis:100%}.filtros>select{flex:1 1 130px;width:auto}
 .filtros>label+select{flex-basis:100%}
+.informou{margin:10px 0;padding:10px 12px;border-left:4px solid var(--ambar);background:rgba(224,169,63,.12);border-radius:0 8px 8px 0}.informou b{font-size:1.15rem}
 .conta-paga{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0;border:1px solid var(--linha);border-radius:10px;max-width:460px}.conta-paga>div{padding:8px 10px;min-width:0}.conta-paga>div+div{border-left:1px solid var(--linha)}.conta-paga dt{font-size:.85rem;opacity:.8}.conta-paga dd{margin:0;font-weight:700}
 .com-guardar{position:relative}.com-guardar>.item{padding-bottom:58px}.com-guardar>.guardar{position:absolute;left:0;bottom:12px}.busca-av{margin-top:12px}
 .lado-a-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px}
@@ -1006,15 +1007,20 @@ const TIPOS_SOL={falta:'Justificar falta',pagamento:'Informar pagamento',datas:'
 const SIT_SOL={aberta:['quando','Em análise'],atendida:['ok','Atendido'],recusada:['falta','Não atendido']};
 const mudancasSol=s=>s.tipo==='afastamento'?`<p>Volta prevista: <b>${br(JSON.parse(s.dados||'{}').volta)}</b></p>`:s.tipo!=='datas'?'':Object.entries(JSON.parse(s.dados||'{}')).map(([k,[de,para]])=>`<p>${PASSOS.find(p=>p[0]===k)[1]}: <span class="fraco">${br(de)||'sem data'}</span> → <b>${br(para)||'sem data'}</b></p>`).join('');
 /* quanto é, quanto já foi pago e quanto falta, somando todos os pagamentos dessa cobrança */
-const contaPaga=s=>s.total===undefined?'':`<dl class="conta-paga"><div><dt>Total</dt><dd>${reaisTxt(s.total)}</dd></div><div><dt>Já pagou</dt><dd class="ok">${reaisTxt(s.pago)}</dd></div><div><dt>Falta pagar</dt><dd class="${+s.falta?'quando':'ok'}">${+s.falta?reaisTxt(s.falta):'Nada'}</dd></div></dl>`;
+const informou=s=>s.tipo!=='pagamento'?'':s.status==='aberta'?(s.informado?`<p class="informou">Está informando que pagou agora: <b>${reaisTxt(s.informado)}</b></p>`:`<p class="informou">Avisou que pagou, mas não disse o valor.${s.falta?` Faltam <b>${reaisTxt(s.falta)}</b>.`:''}</p>`)
+  :`${s.informado?`<p>Informou que pagou: <b>${reaisTxt(s.informado)}</b></p>`:''}${s.recebido?`<p>Confirmado neste pedido: <b>${reaisTxt(s.recebido)}</b></p>`:''}`;
+const contaPaga=s=>s.total===undefined?'':`<dl class="conta-paga"><div><dt>Total</dt><dd>${reaisTxt(s.total)}</dd></div><div><dt>Já confirmado</dt><dd class="ok">${reaisTxt(s.pago)}</dd></div><div><dt>Falta pagar</dt><dd class="${+s.falta?'quando':'ok'}">${+s.falta?reaisTxt(s.falta):'Nada'}</dd></div></dl>`;
 function cartaoSol(s){
   const meu=s.membroId===eu().id, aberta=s.status==='aberta', tratar=VISTA.soli!=='minhas'&&s.trato&&!(VISTA.soli==='arq'&&meu&&!s.recebido);
   return `<article class="caixa"><h3>${TIPOS_SOL[s.tipo]}</h3><p class="fraco">${tratar?`<b>${esc(s.nome)}</b> | `:''}${s.refNome?esc(s.refNome)+' | ':''}${quando(s.quando)} | <span class="${SIT_SOL[s.status][0]}">${SIT_SOL[s.status][1]}</span></p>${mudancasSol(s)}${s.texto?`<p class="pre">${esc(s.texto)}</p>`:''}
-  ${contaPaga(s)}${tratar&&s.recebido&&+s.recebido!==+s.pago?`<p class="fraco">Neste pedido entrou ${reaisTxt(s.recebido)}.</p>`:''}${s.resposta?`<div class="quadro"><p class="fraco">Resposta de ${esc(s.respondidoPor)}, ${br(s.respondidoEm)}</p><p class="pre">${esc(s.resposta)}</p></div>`:''}
+  ${informou(s)}${contaPaga(s)}${s.resposta?`<div class="quadro"><p class="fraco">Resposta de ${esc(s.respondidoPor)}, ${br(s.respondidoEm)}</p><p class="pre">${esc(s.resposta)}</p></div>`:''}
   <div class="acoes">${s.temArquivo?`<button data-a="verSol" data-id="${s.id}">${s.tipo==='pagamento'?'Ver comprovante':'Ver anexo'}</button>`:''}${aberta&&tratar?`<button class="forte" data-a="atenderSol" data-id="${s.id}">${s.tipo==='falta'?'Justificar a falta':s.tipo==='pagamento'?'Confirmar pagamento':s.tipo==='retorno'?'Confirmar a volta':s.tipo==='datas'||s.tipo==='afastamento'?'Autorizar':'Responder'}</button><button data-a="recusarSol" data-id="${s.id}">${s.tipo==='datas'||s.tipo==='afastamento'?'Não autorizar':'Não atender'}</button>`:''}${aberta&&meu&&!tratar?`<button data-a="cancelarSol" data-id="${s.id}">Cancelar pedido</button>`:''}${tratar&&s.recebido?`<button data-a="corrigirRecebido" data-id="${s.id}">Corrigir valor recebido</button>`:''}${aberta?'':`<button data-a="arquivarSol" data-id="${s.id}" ${s.arquivada?'data-v="voltar"':''}>${s.arquivada?'Desarquivar':'Arquivar'}</button>`}${tratar?`<button data-a="excluirSol" data-id="${s.id}">Excluir</button>`:''}</div></article>`;
 }
 
 const guardarAvisos=(ids,volta)=>ja(()=>{const l=P.avisos.filter(a=>ids.includes(a.id)), a=l.map(x=>[x,x.arquivado,x.novo]);l.forEach(x=>{x.arquivado=volta?'':'sim';if(!volta)x.novo=false});return()=>a.forEach(([x,q,n])=>{x.arquivado=q;x.novo=n})},'arquivarAviso',{ids,voltar:volta},volta?'De volta aos avisos.':ids.length===1?'Aviso arquivado.':'Avisos arquivados.');
+/* respostas aos meus pedidos que eu ainda não vi; abrir Solicitações marca como vistas */
+const respostasNovas=()=>P.solicitacoes.filter(s=>s.membroId===eu().id&&s.respondidoEm&&!s.vista&&!s.arquivada&&dias(P.hoje,s.respondidoEm)<=7);
+function verRespostas(){const ids=respostasNovas().map(s=>s.id);if(ids.length)ja(()=>{const l=P.solicitacoes.filter(s=>ids.includes(s.id));l.forEach(s=>s.vista='sim');return()=>l.forEach(s=>s.vista='')},'solVistas',{ids}).catch(()=>{})}
 /* ---- o que espera uma ação da administração ---- */
 const souTratador=()=>gestor()||P.acessoSaca||P.acessoEscriba;
 const paraTratar=()=>P.solicitacoes.filter(s=>s.trato&&s.status==='aberta');
@@ -1062,7 +1068,7 @@ inicio(){
   P.emprestimos.filter(x=>x.prazo&&dias(x.prazo,P.hoje)<=7).forEach(x=>info.push(link('patrimonio',`${x.prazo<P.hoje?'<span class="falta">Devolução atrasada':'<span>Devolver até '+br(x.prazo)}: ${esc(x.nome)}</span>`)));
   tudo().filter(x=>x.data===P.hoje).forEach(x=>info.push(`${esc(x.titulo)} é hoje${x.hora?' às '+esc(x.hora):''}.`));
   const votar=P.votacoes.filter(v=>v.status==='aberta'&&!v.meuVoto).length; if(votar&&!P.situacao)info.push(link('votacoes',`${votar} votação(ões) esperando seu voto.`,'votos:abertas'));
-  const resp=P.solicitacoes.filter(s=>s.membroId===m.id&&s.respondidoEm&&dias(P.hoje,s.respondidoEm)<=7).length; if(resp)info.push(link('solicitacoes',`${resp} pedido(s) seu(s) respondido(s) nesta semana.`,'soli:minhas'));
+  const resp=respostasNovas().length; if(resp)info.push(link('solicitacoes',`${resp} pedido(s) seu(s) respondido(s) nesta semana.`,'soli:minhas'));
   const pend=temPainel()?totalPendencias():0; if(pend)info.push(link('painel',`${pend} pendência(s) da administração.`,'painel:pendencias'));
   if(!info.length){const p=aniversariantes().find(a=>a.aniversario>hojeMD);info.push(p?`Próximo aniversário: ${esc(nomeDe(p))}, dia ${p.aniversario.slice(3)}.`:'Sem novidades hoje.')}
   const bt=(t,i,n,q)=>`<button data-a="ir" data-v="${t}">${ico(i)}<span>${n}</span>${q?`<span class="conta-n">${q}</span>`:''}</button>`;
@@ -1621,14 +1627,15 @@ Object.assign(A,{
     if(tipo==='datas'&&pedidoAberto('datas',''))return avisar('Seu pedido de correção das datas já está em análise.');
     if((tipo==='afastamento'||tipo==='retorno')&&pedidoAberto(tipo,''))return avisar('Seu pedido já está em análise.');
     if(op&&!op.length)return avisar(tipo==='falta'?'Você não tem faltas para justificar.':'Você não tem nada em aberto para pagar.');
-    janela(TIPOS_SOL[tipo],(d?`<p class="fraco" style="margin-top:10px">${d}</p>`:'')+(op?lista('refId',tipo==='falta'?'Data':'O que você pagou?',op,ref):'')+(tipo==='datas'?camposDatas(eu()):'')+(tipo==='afastamento'?campo('volta','Quando pretende voltar?','','date',`required min="${somar(1)}"`):'')+campo('texto',tipo==='pagamento'||tipo==='retorno'?'Observação (opcional)':tipo==='afastamento'?'Motivo':tipo==='datas'?'Por que a data precisa mudar?':tipo==='falta'?'Motivo da ausência':tipo==='exclusao'?'Conte o motivo':'Mensagem','','area',tipo==='pagamento'||tipo==='retorno'?'maxlength="500"':'required minlength="5" maxlength="2000"')+(tipo==='exclusao'||tipo==='retorno'?'':campoArquivo('c_sol',tipo==='pagamento'?'Comprovante':'Anexo (opcional)')),
+    janela(TIPOS_SOL[tipo],(d?`<p class="fraco" style="margin-top:10px">${d}</p>`:'')+(op?lista('refId',tipo==='falta'?'Data':'O que você pagou?',op,ref):'')+(tipo==='pagamento'?campo('valor','Quanto você pagou agora? (R$)','','text','inputmode="decimal" required')+'<p class="fraco">Se pagou só uma parte, escreva só essa parte. O resto continua em aberto.</p>':'')+(tipo==='datas'?camposDatas(eu()):'')+(tipo==='afastamento'?campo('volta','Quando pretende voltar?','','date',`required min="${somar(1)}"`):'')+campo('texto',tipo==='pagamento'||tipo==='retorno'?'Observação (opcional)':tipo==='afastamento'?'Motivo':tipo==='datas'?'Por que a data precisa mudar?':tipo==='falta'?'Motivo da ausência':tipo==='exclusao'?'Conte o motivo':'Mensagem','','area',tipo==='pagamento'||tipo==='retorno'?'maxlength="500"':'required minlength="5" maxlength="2000"')+(tipo==='exclusao'||tipo==='retorno'?'':campoArquivo('c_sol',tipo==='pagamento'?'Comprovante':'Anexo (opcional)')),
       async f=>{const x={tipo,...dadosDo(f)}, a=$('#c_sol');if(a&&a.files[0])x.arquivo=(await lerAnexos(a))[0];await agir('solicitar',x,'Pedido enviado.');fechar()},'Enviar pedido');
+    if(tipo==='pagamento'){const q=$('#c_refId'), por=()=>{const x=P.mensalidades.concat(P.cobrancas||[]).find(x=>x.id===q.value);if(x)$('#c_valor').value=faltaP(x).toFixed(2).replace('.',',')};q.onchange=por;por()}
   },
   verSol(b){return baixarArquivo('solicitacao',b.dataset.id,true)},
   cancelarSol(b){confirmar(b,()=>agir('cancelarSolicitacao',{id:b.dataset.id},'Pedido cancelado.'))},
   atenderSol(b){
     const s=P.solicitacoes.find(x=>x.id===b.dataset.id), pg=s.tipo==='pagamento', datas=s.tipo==='datas', sai=s.tipo==='afastamento', volta=s.tipo==='retorno', livre=pg||datas||sai||volta||s.tipo==='falta';
-    janela(TIPOS_SOL[s.tipo]+': '+s.nome,(s.refNome?`<p style="margin-top:10px"><b>${esc(s.refNome)}</b></p>`:'')+contaPaga(s)+mudancasSol(s)+(s.texto?`<p class="pre">${esc(s.texto)}</p>`:'')+(sai?campo('volta','Volta prevista',JSON.parse(s.dados||'{}').volta,'date','required'):'')+(pg?campo('valor','Quanto entrou de verdade? (R$)',s.falta?String(s.falta).replace('.',','):'','text','inputmode="decimal" required')+'<p class="fraco">Se entrou menos, corrija o valor aqui. O que faltar continua pendente para o membro.</p>'+campo('data','Data do pagamento',P.hoje,'date',`required max="${P.hoje}"`)+lista('forma','Forma',P.formas.map(x=>[x,x]),'Pix')+'<p class="fraco">Entra no livro-caixa, com o comprovante enviado pelo membro.</p>':'')+
+    janela(TIPOS_SOL[s.tipo]+': '+s.nome,(s.refNome?`<p style="margin-top:10px"><b>${esc(s.refNome)}</b></p>`:'')+informou(s)+contaPaga(s)+mudancasSol(s)+(s.texto?`<p class="pre">${esc(s.texto)}</p>`:'')+(sai?campo('volta','Volta prevista',JSON.parse(s.dados||'{}').volta,'date','required'):'')+(pg?campo('valor','Quanto entrou de verdade? (R$)',String(s.informado||s.falta||'').replace('.',','),'text','inputmode="decimal" required')+'<p class="fraco">Se entrou menos, corrija o valor aqui. O que faltar continua pendente para o membro.</p>'+campo('data','Data do pagamento',P.hoje,'date',`required max="${P.hoje}"`)+lista('forma','Forma',P.formas.map(x=>[x,x]),'Pix')+'<p class="fraco">Entra no livro-caixa, com o comprovante enviado pelo membro.</p>':'')+
       (s.tipo==='exclusao'?'<p class="falta">Responder não exclui o cadastro. A exclusão é feita na ficha do membro.</p>':'')+campo('resposta',livre?'Resposta (opcional)':'Resposta','','area',livre?'':'required'),
       async f=>{await agir('responderSolicitacao',{id:s.id,aprovar:true,...dadosDo(f)},'Pedido atendido.');fechar()},pg?'Confirmar pagamento':volta?'Confirmar a volta':datas||sai?'Autorizar':s.tipo==='falta'?'Justificar a falta':'Responder');
   },
@@ -1686,6 +1693,7 @@ async function abrirTela(v,pf){
   if(P_VELHO&&v!=='saca'&&v!=='escriba'){P_VELHO=false;atualizarP()}
   if(v==='avisos')recemLidos=new Set(P.avisos.filter(a=>a.novo).map(a=>a.id));
   desenhar();scrollTo(0,0);
+  if(v==='solicitacoes')verRespostas();
   if(v==='avisos'&&recemLidos.size)chamar('avisosVistos',{},{quieta:true}).then(r=>{aplicarP(r);calmo()}).catch(()=>{});
 }
 Object.assign(A,{
